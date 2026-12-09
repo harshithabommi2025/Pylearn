@@ -125,7 +125,7 @@ def go_to_topic(mid):
     go("topics")
 
 
-NO_AI_HINT = ("Add a **Claude API key** (or a free Groq key) in **AI Settings** in the sidebar "
+NO_AI_HINT = ("Add a **free Groq key** in **AI Settings** in the sidebar "
               "for direct answers to any question.")
 
 
@@ -306,14 +306,17 @@ if st.session_state.logged_in:
             st.rerun()
         st.divider()
         with st.expander("🤖 AI Settings", expanded=False):
-            st.markdown("**Claude (recommended)** powers the review agent.")
-            a_key = st.text_input("Anthropic API key", value=st.session_state.anthropic_api_key,
-                                  type="password", placeholder="sk-ant-...",
-                                  help="From console.anthropic.com. Kept in this browser session only.")
-            st.markdown("**Groq** (free) or a local **Ollama** model also work, without the agent.")
-            g_key = st.text_input("Groq API key", value=st.session_state.groq_api_key,
+            st.markdown("Everything works without a key. A **free Groq key** or a local "
+                        "**Ollama** model adds AI answers and feedback.")
+            g_key = st.text_input("Groq API key (free)", value=st.session_state.groq_api_key,
                                   type="password", placeholder="gsk_...",
                                   help="Free at console.groq.com → API Keys")
+            st.markdown("**Optional, paid:** an Anthropic key turns on the Claude review agent. "
+                        "Leave it blank to skip.")
+            a_key = st.text_input("Anthropic API key (optional, paid)",
+                                  value=st.session_state.anthropic_api_key,
+                                  type="password", placeholder="sk-ant-...",
+                                  help="Billed per use at console.anthropic.com. Kept in this browser session only.")
             if (a_key, g_key) != (st.session_state.anthropic_api_key, st.session_state.groq_api_key):
                 st.session_state.anthropic_api_key, st.session_state.groq_api_key = a_key, g_key
                 st.session_state.llm_source = None

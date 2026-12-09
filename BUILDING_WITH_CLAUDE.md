@@ -23,7 +23,7 @@ After an interview, a recruiter told me my profile needed three things: more han
 | Designing the review agent (tools, loop, checking the fix) | Agent, based on my goal | My goal: feedback that catches logic bugs and never shows a student a fix that doesn't work. |
 | Designing the evaluation and the 29 test programs | Agent | Every label is checked by running the code (more below). |
 | Tests, CI, README, this file | Agent | |
-| Reviewing the results, running the paid agent evaluation, publishing | Me | |
+| Reviewing the results and deciding what to publish | Me | I chose not to pay for the agent evaluation for now. |
 
 ## Decisions that mattered
 
@@ -49,7 +49,7 @@ After an interview, a recruiter told me my profile needed three things: more han
 
 ## What I'd do next
 
-- Run the agent evaluation at two or three effort levels and compare quality, time and cost per review.
+- Run the agent evaluation if I get API credits (it uses the paid Claude API, so I haven't run it), ideally at two or three effort levels to compare quality, time and cost.
 - Add more logic-bug examples written by real students.
 - Run a small study comparing how students learn with C.O.D.E. feedback versus plain error messages.
 

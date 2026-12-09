@@ -14,9 +14,9 @@ I started it as my graduate research project at the University of Central Oklaho
 
 - **Lessons.** There are 15 modules, from variables up to classes. Each one follows a format I call **L.E.A.R.N.**: Label, Example, Analogy, Rule, Note. Every module ends with a short coding challenge.
 - **Feedback on your code.** Each mistake is explained as **C.O.D.E.**: the Cause, the Output Python gave, a small Demo of the mistake, and the Edit that fixes it. The wording changes with your level, so a complete beginner gets simpler explanations than someone with a few months of practice.
-- **A Claude review agent.** If you've set up an Anthropic key, Claude reviews your code with tools instead of just guessing. It can run your code, lint it, and look up the matching lesson. When it suggests a fix, PyLearn runs that fix itself before showing it to you. You can open "How the agent checked your code" to see every step it took.
+- **A Claude review agent (optional, paid).** If you've set up an Anthropic key, Claude reviews your code with tools instead of just guessing. It can run your code, lint it, and look up the matching lesson. When it suggests a fix, PyLearn runs that fix itself before showing it to you. You can open "How the agent checked your code" to see every step it took.
 - **Ask PyLearn.** You can ask any Python question. Common ones ("print vs return", "what does self mean") are answered from lessons I wrote, instantly and for free. Anything else goes to the AI.
-- **It works without AI too.** With no key it uses Groq or a local Ollama model, and with neither it falls back to explanations I wrote by hand.
+- **It's free to use.** You don't need any paid key. A free Groq key or a local Ollama model gives AI feedback, and with neither it falls back to explanations I wrote by hand.
 
 ## How the review agent works
 
@@ -62,9 +62,9 @@ Results so far:
 |---|---|---|---|---|---|
 | pylint only (PyLearn v1) | 4/12 (33%) | 1/11 (9%) | 4/23 (17%) | n/a | 0/6 |
 | Python's own error message | 10/12 (83%) | 0/11 (0%) | 9/23 (39%) | n/a | 0/6 |
-| Claude review agent | *not run yet* | | | | |
+| Claude review agent | *not run (needs a paid API key)* | | | | |
 
-The first two rows are why I built the agent. My first version relied on pylint, and pylint missed two out of three crashing bugs. Neither method can see a logic bug at all. You can run the agent row with `python eval/run_eval.py --system agent`. Per-program results are saved in `eval/results/`.
+The first two rows are why I built the agent. My first version relied on pylint, and pylint missed two out of three crashing bugs. Neither method can see a logic bug at all. The agent row uses the paid Claude API, so I haven't run it. If you have a key, `python eval/run_eval.py --system agent` fills it in. The pylint and error-message rows are free to reproduce. Per-program results are saved in `eval/results/`.
 
 ## Running it
 
@@ -78,13 +78,15 @@ streamlit run app.py
 
 On a Mac you can also double-click **Start PyLearn.command**.
 
-To turn on the Claude agent, do one of these:
+The app is free to run as is. For AI answers, add a free Groq key in **AI Settings** or run `ollama run phi3:mini`.
+
+The Claude review agent is optional and uses the paid Anthropic API. To turn it on, do one of these:
 
 - sign in once with `ant auth login`
 - set `ANTHROPIC_API_KEY`
 - paste a key into **AI Settings** in the sidebar
 
-It uses `claude-opus-5-5` by default, and you can change that with `PYLEARN_CLAUDE_MODEL`. A free Groq key or `ollama run phi3:mini` also works, but without the agent.
+It uses `claude-opus-5-5` by default, and you can change that with `PYLEARN_CLAUDE_MODEL`.
 
 > PyLearn runs student code in a separate process with a time limit. That's fine on your own computer, but it isn't a real sandbox. If you host it for other people, set `PYLEARN_ALLOW_RUN=0`.
 
