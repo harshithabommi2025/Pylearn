@@ -21,7 +21,7 @@ from pylearn.agent import feedback_markdown, review
 from pylearn.analysis import PylintMissing, analyze_code, run_code
 from pylearn.curriculum import EXTRA_TOPICS, MODULE_MAP, MODULES, TOPIC_MAP, TOTAL_MODULES
 from pylearn.explanations import code_feedback, friendly
-from pylearn.llm import SOURCE_LABELS, LLMSettings, complete, make_claude_client
+from pylearn.llm import SOURCE_LABELS, LLMSettings, complete, make_agent_client
 from pylearn.prompts import build_prompt
 from pylearn.retrieval import search_kb
 from pylearn.tutor import answer_question, resolve_topic
@@ -218,18 +218,18 @@ def render_module_list(progress, prefix):
 def render_code_review(code, task, module_title, module_id=""):
     """Analyse code and show C.O.D.E. feedback.
 
-    With Claude available, the review agent investigates (runs, lints, looks up
-    lessons, verifies its fix). Otherwise: pylint + one LLM call, or the
-    built-in rule-based explanations.
+    With Claude or a free Groq key, the review agent investigates (runs, lints,
+    looks up lessons, verifies its fix). Otherwise: pylint + one LLM call, or
+    the built-in rule-based explanations.
     """
     profile = st.session_state.profile
-    client = make_claude_client(settings())
+    client, backend = make_agent_client(settings())
     if client is not None:
-        with st.spinner("The Claude review agent is running and checking your code…"):
+        with st.spinner(f"The review agent ({backend}) is running and checking your code…"):
             result = review(code, task, profile, client)
         if result.feedback:
-            st.session_state.llm_source = "claude"
-            st.markdown("### 🤖 C.O.D.E. Feedback · Claude review agent")
+            st.session_state.llm_source = "claude" if backend == "Claude" else "groq"
+            st.markdown(f"### 🤖 C.O.D.E. Feedback · review agent on {backend}")
             st.caption("**C**ause · **O**utput · **D**emo · **E**dit")
             st.markdown(feedback_markdown(result.feedback, result.fix_verified))
             with st.expander(f"🔎 How the agent checked your code ({len(result.steps)} steps)"):
@@ -244,7 +244,7 @@ def render_code_review(code, task, module_title, module_id=""):
                 if st.button(f"📖 Review the lesson: {t['icon']} {t['title']}", key=f"agent_lesson_{lesson}"):
                     go_to_topic(lesson)
             return
-        st.warning(f"The Claude agent couldn't finish ({result.stop}"
+        st.warning(f"The review agent couldn't finish ({result.stop}"
                    + (f": {result.error}" if result.error else "") + "), so here is the standard feedback.")
 
     with st.spinner("Analysing…"):
@@ -306,13 +306,13 @@ if st.session_state.logged_in:
             st.rerun()
         st.divider()
         with st.expander("🤖 AI Settings", expanded=False):
-            st.markdown("Everything works without a key. A **free Groq key** or a local "
-                        "**Ollama** model adds AI answers and feedback.")
+            st.markdown("Everything works without a key. A **free Groq key** turns on AI answers "
+                        "and the review agent. A local **Ollama** model adds AI answers.")
             g_key = st.text_input("Groq API key (free)", value=st.session_state.groq_api_key,
                                   type="password", placeholder="gsk_...",
                                   help="Free at console.groq.com → API Keys")
-            st.markdown("**Optional, paid:** an Anthropic key turns on the Claude review agent. "
-                        "Leave it blank to skip.")
+            st.markdown("**Optional, paid:** an Anthropic key runs the review agent on Claude "
+                        "instead of Groq. Leave it blank to skip.")
             a_key = st.text_input("Anthropic API key (optional, paid)",
                                   value=st.session_state.anthropic_api_key,
                                   type="password", placeholder="sk-ant-...",
@@ -328,7 +328,7 @@ if st.session_state.logged_in:
         elif st.session_state.llm_source in ("groq", "ollama"):
             st.success(f"🟢 {SOURCE_LABELS[st.session_state.llm_source]} connected")
         elif s.groq_api_key:
-            st.info("🔑 Groq key saved — AI ready")
+            st.info("🔑 Groq key saved — review agent ready (free)")
         else:
             st.warning("🔴 No AI — using built-in C.O.D.E.")
 
@@ -654,8 +654,8 @@ elif page == "about":
          "A 15-module curriculum in four tiers (Foundations → Core Building Blocks → Advanced Topics → "
          "Precision & Safety), each with a lesson, a targeted challenge and adaptive feedback."),
         ("🤖 Adaptive Feedback System",
-         "A layered pipeline: a Claude review agent that runs, lints and verifies code; pylint plus a "
-         "single LLM call (Groq or local Ollama); and a rule-based fallback that works offline."),
+         "A layered pipeline: a review agent (free on Groq, or on Claude) that runs, lints and verifies "
+         "code; pylint plus a single LLM call (local Ollama); and a rule-based fallback that works offline."),
         ("👤 Learner Profile & Personalisation",
          "An onboarding questionnaire (experience, topics covered, confidence with errors) that "
          "calibrates the tone of every prompt."),
@@ -677,7 +677,7 @@ elif page == "about":
 
 **Code analysis** — pylint (JSON output) and a time-limited code runner
 
-**AI** — Claude (tool-using review agent), Groq or local Ollama, rule-based fallback
+**AI** — tool-using review agent on Groq (free) or Claude, local Ollama, rule-based fallback
 """)
     c2.markdown("""
 **Retrieval** — keyword search over lessons and FAQ (no embeddings, deterministic)

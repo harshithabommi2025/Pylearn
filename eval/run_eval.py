@@ -8,7 +8,8 @@ Three feedback systems are scored on the same labelled cases (eval/cases.py):
 
   pylint     static analysis only (what PyLearn v1 was built on)
   traceback  just running the code and reading Python's own error
-  agent      the Claude review agent (runs, lints, looks up lessons, verifies its fix)
+  agent      the review agent (runs, lints, looks up lessons, verifies its fix),
+             on Groq's free API (--backend groq, the default) or on Claude (--backend claude)
 
 Metrics (per system):
   found bug      a reported line is within 1 line of the labelled root-cause line
@@ -19,14 +20,19 @@ Metrics (per system):
 Usage:
   python eval/run_eval.py --check                 # verify every label first
   python eval/run_eval.py                         # pylint + traceback baselines (free)
-  python eval/run_eval.py --system agent          # Claude agent (needs credentials)
+  python eval/run_eval.py --system agent          # agent on free Groq (needs GROQ_API_KEY)
+  python eval/run_eval.py --system agent --backend claude   # agent on Claude (paid)
   python eval/run_eval.py --system agent --cases none_from_print,elif_order
+
+Agent runs save after every case, so if Groq's free daily limit runs out you can
+run the same command later and it picks up where it stopped.
 """
 from __future__ import annotations
 
 import argparse
 import datetime
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -41,7 +47,8 @@ from pylearn.analysis import analyze_code, run_code  # noqa: E402
 from pylearn.explanations import CODE_EXPLANATIONS, friendly  # noqa: E402
 
 RESULTS = ROOT / "eval" / "results"
-PRICE_PER_MTOK = {"input": 4.00, "output": 20.00}      # claude-opus-5-5, USD
+PRICE_PER_MTOK = {"agent-claude": {"input": 4.00, "output": 20.00},   # claude-opus-5-5, USD
+                  "agent-groq": {"input": 0.0, "output": 0.0}}        # free tier
 
 
 def _out(r: dict) -> str:
@@ -174,7 +181,8 @@ def summarize(name: str, records: list[dict]) -> dict:
     if usage:
         tin = sum(u["input_tokens"] for u in usage)
         tout = sum(u["output_tokens"] for u in usage)
-        cost = tin / 1e6 * PRICE_PER_MTOK["input"] + tout / 1e6 * PRICE_PER_MTOK["output"]
+        price = PRICE_PER_MTOK.get(name, {"input": 0.0, "output": 0.0})
+        cost = tin / 1e6 * price["input"] + tout / 1e6 * price["output"]
         row["avg_turns"] = f"{sum(u['turns'] for u in usage) / len(usage):.1f}"
         row["cost_per_review"] = f"${cost / len(usage):.3f}"
         row["avg_seconds"] = f"{sum(r['seconds'] for r in records) / len(records):.0f}s"
@@ -189,7 +197,7 @@ COLUMNS = [("system", "System"), ("found_crash", "Found bug: crashes"), ("found_
 
 def write_summary():
     rows = []
-    for name in SYSTEMS:
+    for name in ("pylint", "traceback", "agent-groq", "agent-claude"):
         path = RESULTS / f"{name}.json"
         if path.exists():
             data = json.loads(path.read_text())
@@ -209,11 +217,28 @@ def write_summary():
     print("\n".join(lines))
 
 
+def make_client(backend: str):
+    if backend == "claude":
+        import anthropic
+        return anthropic.Anthropic()   # uses ANTHROPIC_API_KEY or an `ant auth login` profile
+    from pylearn.groq_agent import GroqAgentClient
+    key = os.environ.get("GROQ_API_KEY", "")
+    key_file = ROOT / ".streamlit" / "groq_key"
+    if not key and key_file.exists():
+        key = key_file.read_text().split("=", 1)[-1].strip().strip('"').strip("'")
+    if not key:
+        sys.exit("Set GROQ_API_KEY (free at console.groq.com) to run the agent on Groq.")
+    return GroqAgentClient(key)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="verify the case labels and exit")
     ap.add_argument("--system", default="baselines", help="pylint, traceback, agent, baselines or all")
     ap.add_argument("--cases", default="", help="comma-separated case ids (default: all)")
+    ap.add_argument("--backend", default="groq", choices=["groq", "claude"],
+                    help="which model runs the agent (default: groq, free)")
+    ap.add_argument("--fresh", action="store_true", help="ignore saved agent results and start over")
     args = ap.parse_args()
 
     if args.check:
@@ -226,21 +251,33 @@ def main():
 
     client = None
     if "agent" in names:
-        import anthropic
-        client = anthropic.Anthropic()   # uses ANTHROPIC_API_KEY or an `ant auth login` profile
+        client = make_client(args.backend)
 
-    for name in names:
+    for system in names:
+        name = f"agent-{args.backend}" if system == "agent" else system
+        path = RESULTS / f"{name}{'-partial' if wanted else ''}.json"
+        done = {}
+        if system == "agent" and path.exists() and not args.fresh:
+            done = {r["id"]: r for r in json.loads(path.read_text())["records"]
+                    if r.get("stop") not in ("error", None)}
         records = []
         for c in cases:
-            rec = SYSTEMS[name](c, client)
+            rec = done.get(c["id"]) or SYSTEMS[system](c, client)
             records.append(rec)
+            if system == "agent":       # save as we go, so a stopped run can resume
+                path.write_text(json.dumps({"system": name, "run_at": "in progress",
+                                            "partial": True, "records": records}, indent=2))
+                if rec.get("stop") == "error":
+                    print(f"[{name}] {c['id']}: stopped: {rec.get('error')}")
+                    print("Run the same command again later to continue.")
+                    sys.exit(1)
             mark = ("✗ false alarm" if rec.get("false_alarm") else "✓") if c["kind"] == "clean" else \
                    f"{'✓' if rec['found'] else '✗'} found  {'✓' if rec['concept'] else '✗'} concept" + \
                    ("" if rec["fix_correct"] is None else f"  {'✓' if rec['fix_correct'] else '✗'} fix")
             print(f"[{name}] {c['id']:<26} {mark}")
         stamp = datetime.datetime.now().isoformat(timespec="minutes")
         out = {"system": name, "run_at": stamp, "partial": bool(wanted), "records": records}
-        (RESULTS / f"{name}{'-partial' if wanted else ''}.json").write_text(json.dumps(out, indent=2))
+        path.write_text(json.dumps(out, indent=2))
     print()
     write_summary()
 

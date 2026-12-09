@@ -1,4 +1,4 @@
-"""The PyLearn review agent: Claude investigates a student's code with tools,
+"""The PyLearn review agent: an LLM (Claude, or a free model on Groq) investigates a student's code with tools,
 then explains each problem in the C.O.D.E. format.
 
 Why an agent and not a single prompt?
@@ -197,7 +197,7 @@ def verify_fix(fixed_code: str, stdin: str = "") -> tuple[bool, str]:
 def execute_tool(name: str, args: dict, stdin: str = "") -> tuple[str, str]:
     """Run one tool. Returns (json_result_for_claude, one-line summary for the UI)."""
     if name == "run_code":
-        r = run_code(args["code"], stdin=args.get("stdin") or stdin)
+        r = run_code(args.get("code", ""), stdin=args.get("stdin") or stdin)
         if r["timed_out"]:
             note = "timed out"
         elif r["ok"]:
@@ -209,13 +209,13 @@ def execute_tool(name: str, args: dict, stdin: str = "") -> tuple[str, str]:
         return json.dumps(r), note
     if name == "run_pylint":
         findings = [{"line": f.get("line"), "id": f.get("message-id"), "message": f.get("message")}
-                    for f in analyze_code(args["code"])]
+                    for f in analyze_code(args.get("code", ""))]
         note = (", ".join(f"line {f['line']} {f['id']}" for f in findings[:4]) or "no findings")
         return json.dumps(findings), f"pylint: {note}"
     if name == "search_lessons":
-        hits = search_lessons(args["query"])
+        hits = search_lessons(args.get("query", ""))
         note = ", ".join(f"{h['id']} {h['topic']}" for h in hits) or "no match"
-        return json.dumps(hits), f"lessons for “{_short(args['query'], 40)}”: {note}"
+        return json.dumps(hits), f"lessons for “{_short(args.get('query', ''), 40)}”: {note}"
     return json.dumps({"error": f"unknown tool {name}"}), f"unknown tool {name}"
 
 
@@ -224,8 +224,9 @@ def review(code: str, task: str, profile: dict, client, stdin: str = "",
     """Run the review agent on one piece of student code.
 
     ``task`` is what the code is supposed to do (the challenge text), so the agent
-    can spot logic bugs. ``client`` is an ``anthropic.Anthropic`` instance (or a fake
-    with the same ``beta.messages.create`` method, in tests).
+    can spot logic bugs. ``client`` is an ``anthropic.Anthropic`` instance, a
+    ``GroqAgentClient`` (free), or a fake with the same ``beta.messages.create``
+    method, in tests.
     """
     numbered = "\n".join(f"{i:>3} | {line}" for i, line in enumerate(code.splitlines(), 1))
     user = (f"Task the student was given:\n{task or 'Free practice: no specific task.'}\n\n"

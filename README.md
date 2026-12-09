@@ -14,15 +14,17 @@ I started it as my graduate research project at the University of Central Oklaho
 
 - **Lessons.** There are 15 modules, from variables up to classes. Each one follows a format I call **L.E.A.R.N.**: Label, Example, Analogy, Rule, Note. Every module ends with a short coding challenge.
 - **Feedback on your code.** Each mistake is explained as **C.O.D.E.**: the Cause, the Output Python gave, a small Demo of the mistake, and the Edit that fixes it. The wording changes with your level, so a complete beginner gets simpler explanations than someone with a few months of practice.
-- **A Claude review agent (optional, paid).** If you've set up an Anthropic key, Claude reviews your code with tools instead of just guessing. It can run your code, lint it, and look up the matching lesson. When it suggests a fix, PyLearn runs that fix itself before showing it to you. You can open "How the agent checked your code" to see every step it took.
+- **A review agent.** An AI model reviews your code with tools instead of just guessing. By default it runs free on Groq (`openai/gpt-oss-120b`), and it can run on Claude instead if you have an Anthropic key. It can run your code, lint it, and look up the matching lesson. When it suggests a fix, PyLearn runs that fix itself before showing it to you. You can open "How the agent checked your code" to see every step it took.
 - **Ask PyLearn.** You can ask any Python question. Common ones ("print vs return", "what does self mean") are answered from lessons I wrote, instantly and for free. Anything else goes to the AI.
-- **It's free to use.** You don't need any paid key. A free Groq key or a local Ollama model gives AI feedback, and with neither it falls back to explanations I wrote by hand.
+- **It's free to use.** You don't need any paid key. A free Groq key turns on the agent. With no key at all, PyLearn uses pylint and explanations I wrote by hand.
+
+What it can recognise depends on the mode. Without AI, pylint checks for 35 kinds of mistakes, and I wrote full C.O.D.E. explanations for the 9 most common ones. The agent isn't limited to a list: it runs the code and compares what it prints with what the task asks for, which is how it catches logic bugs.
 
 ## How the review agent works
 
 ```mermaid
 flowchart LR
-    S[Your code + the task] --> C{Claude}
+    S[Your code + the task] --> C{"Model<br/>(Groq or Claude)"}
     C -- run_code --> R[Runs it in a separate<br/>process, 5 s limit]
     C -- run_pylint --> P[pylint, beginner rules]
     C -- search_lessons --> K[PyLearn's lessons]
@@ -35,13 +37,14 @@ flowchart LR
 A few decisions I made on purpose:
 
 - **I wrote the loop myself** (`pylearn/agent.py`, about 150 lines) instead of using an agent framework. That way I can explain every line, and I can test it with a fake client without spending money.
+- **One loop, two backends.** The loop uses the Claude Messages API format. A small adapter (`pylearn/groq_agent.py`) translates it to Groq's format, so the same tools and the same fix check run on a free model too. It also waits when Groq's free rate limit kicks in, and asks again when the model writes a broken tool call.
 - **Feedback comes back as JSON** through a `submit_feedback` tool with a strict schema. The app and the evaluation both read the same structure, so nobody has to parse paragraphs of text.
-- **I don't trust the model's fix.** PyLearn runs it. If it still fails, Claude gets the error back and one more try. If it fails again, the student sees a warning that the fix couldn't be confirmed.
+- **I don't trust the model's fix.** PyLearn runs it. If it still fails, the model gets the error back and one more try. If it fails again, the student sees a warning that the fix couldn't be confirmed.
 - **The free paths stay.** If the key is wrong or there's no internet, the lesson still works.
 
 ## Does it actually help? The evaluation
 
-I wanted numbers instead of "it seems better", so I built a small test set in `eval/`. It has 29 short beginner programs:
+I wanted numbers instead of "it seems better", so I built a small test set in `eval/`. It has 29 short beginner programs, each with a different mistake (or none):
 
 - 12 that crash
 - 11 that run but print the wrong answer (logic bugs)
@@ -62,9 +65,18 @@ Results so far:
 |---|---|---|---|---|---|
 | pylint only (PyLearn v1) | 4/12 (33%) | 1/11 (9%) | 4/23 (17%) | n/a | 0/6 |
 | Python's own error message | 10/12 (83%) | 0/11 (0%) | 9/23 (39%) | n/a | 0/6 |
-| Claude review agent | *not run (needs a paid API key)* | | | | |
+| Review agent on Groq (free) | **12/12 (100%)** | **11/11 (100%)** | **23/23 (100%)** | **23/23 (100%)** | 1/6 |
 
-The first two rows are why I built the agent. My first version relied on pylint, and pylint missed two out of three crashing bugs. Neither method can see a logic bug at all. The agent row uses the paid Claude API, so I haven't run it. If you have a key, `python eval/run_eval.py --system agent` fills it in. The pylint and error-message rows are free to reproduce. Per-program results are saved in `eval/results/`.
+The first two rows are why I built the agent. My first version relied on pylint, and pylint missed two out of three crashing bugs. Neither method can see a logic bug at all.
+
+The agent found every bug and every fix it gave printed the right answer. It took about 5 model turns and 34 seconds per program, and cost nothing on Groq's free tier. Some honest caveats:
+
+- This is one run on 29 programs I wrote myself, so it's a small test, not proof.
+- The one false alarm was a correct program where the task said "print the squares of 1 to 4". The agent decided the task wanted one number per line, not a list. That's partly my vague task wording, but it still counts against the agent.
+- "Right concept" is a keyword match, so it's a rough check.
+- I haven't run the Claude backend, because it costs money. `python eval/run_eval.py --system agent --backend claude` would add that row.
+
+Run the free agent yourself with `python eval/run_eval.py --system agent`. It saves after every program, so if the free daily limit runs out, running it again picks up where it stopped. Per-program results, including every step the agent took, are in `eval/results/`.
 
 ## Running it
 
@@ -78,9 +90,9 @@ streamlit run app.py
 
 On a Mac you can also double-click **Start PyLearn.command**.
 
-The app is free to run as is. For AI answers, add a free Groq key in **AI Settings** or run `ollama run phi3:mini`.
+The app is free to run as is. To turn on the review agent and AI answers, get a free key at console.groq.com and paste it into **AI Settings** in the sidebar (or set `GROQ_API_KEY`). A local `ollama run phi3:mini` also gives AI answers, but not the agent.
 
-The Claude review agent is optional and uses the paid Anthropic API. To turn it on, do one of these:
+Running the agent on Claude is optional and uses the paid Anthropic API. To do that, use one of these:
 
 - sign in once with `ant auth login`
 - set `ANTHROPIC_API_KEY`
@@ -98,14 +110,15 @@ pytest -q
 python eval/run_eval.py --check
 ```
 
-There are 36 tests. They cover the lesson search, the prompts, the code runner (timeouts, input, finding the crash line), password storage and the agent loop. Two more tests click through the real app. The agent tests use a scripted fake client, so they run offline and cost nothing.
+There are 40 tests. They cover the lesson search, the prompts, the code runner (timeouts, input, finding the crash line), password storage, the agent loop and the Groq adapter. Two more tests click through the real app. The agent tests use scripted fake clients, so they run offline and cost nothing.
 
 ## Where things are
 
 ```
 app.py                the Streamlit interface
 pylearn/
-  agent.py            the Claude review agent
+  agent.py            the review agent loop
+  groq_agent.py       runs the agent on Groq's free API
   llm.py              Claude, then Groq, then Ollama
   analysis.py         pylint and the code runner
   retrieval.py        searching the lessons and FAQ
@@ -121,7 +134,7 @@ tests/                pytest suite
 
 ## How I built version 2
 
-I rebuilt this version with Claude Code, an AI coding agent. [BUILDING_WITH_CLAUDE.md](BUILDING_WITH_CLAUDE.md) covers what I decided, what the agent wrote, and the mistakes we caught along the way.
+I rebuilt this version with Claude Code, an AI coding agent. [BUILDING_WITH_CLAUDE.md](BUILDING_WITH_CLAUDE.md) covers what I decided, what the agent wrote, and the mistakes we caught along the way. [CLAUDE.md](CLAUDE.md) holds the project rules I gave the agent, which it reads at the start of every session.
 
 ## License
 

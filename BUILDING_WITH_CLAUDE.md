@@ -23,7 +23,7 @@ After an interview, a recruiter told me my profile needed three things: more han
 | Designing the review agent (tools, loop, checking the fix) | Agent, based on my goal | My goal: feedback that catches logic bugs and never shows a student a fix that doesn't work. |
 | Designing the evaluation and the 29 test programs | Agent | Every label is checked by running the code (more below). |
 | Tests, CI, README, this file | Agent | |
-| Reviewing the results and deciding what to publish | Me | I chose not to pay for the agent evaluation for now. |
+| Choosing a free backend, reviewing the results, deciding what to publish | Me | I chose not to pay for API calls, so the agent and its evaluation run on Groq's free tier. |
 
 ## Decisions that mattered
 
@@ -31,12 +31,15 @@ After an interview, a recruiter told me my profile needed three things: more han
 - **Code checks the fix, not the model.** When Claude submits feedback, PyLearn runs the corrected program itself. If it fails, Claude gets the error and one more try. If it still fails, the student is told the fix couldn't be confirmed.
 - **Feedback as JSON.** Claude has to fill in a strict schema, so the app can display the feedback and the evaluation can score it without trying to read paragraphs.
 - **The free options stay.** It tries Claude first, then Groq, then Ollama, then my hand-written explanations. Common questions are still answered from my lessons with no API call at all.
+- **The agent runs free on Groq.** I didn't want to pay for API calls, so I asked for the agent to work on a free model too. Claude Code wrote an adapter (`pylearn/groq_agent.py`) that translates the Claude-style loop into Groq's format. The same loop, tools and fix check run on both, so the evaluation compares like with like.
+- **A CLAUDE.md file.** The project rules I gave the agent (nothing should cost money, tests never call a real API, never change an eval label to improve a score, don't push without asking) live in `CLAUDE.md`, so every new session starts with them.
 
 ## How I checked the work
 
-- **36 automated tests.** They cover lesson search, prompts, pylint and the code runner (timeouts, input, finding the crash line), password storage, the agent loop (matching tool results to tool calls, the retry, refusals, API errors), answering questions, and two tests that click through the real Streamlit app.
+- **40 automated tests.** They cover lesson search, prompts, pylint and the code runner (timeouts, input, finding the crash line), password storage, the agent loop (matching tool results to tool calls, the retry, refusals, API errors), the Groq adapter (translating messages, waiting on rate limits), answering questions, and two tests that click through the real Streamlit app.
 - **I checked the labels before scoring anything.** `python eval/run_eval.py --check` runs every test program and confirms that crashing programs crash on the labelled line, logic-bug programs print a wrong answer, correct programs print the expected output, and every reference fix works.
 - **Baselines first.** I scored pylint alone and Python's own error message before the agent, so the agent's numbers have something to compare against.
+- **A real run.** The agent on Groq found all 23 bugs, gave 23 working fixes, and raised 1 false alarm on the 6 correct programs. I read the false alarm myself: my task wording was vague, but I counted it anyway.
 
 ## Mistakes we caught
 
@@ -45,11 +48,13 @@ After an interview, a recruiter told me my profile needed three things: more han
 - **A test that passed for the wrong reason.** The fake API client saved a reference to the conversation list instead of a copy. The loop kept adding to that list, so one test was looking at later messages than it meant to. The fake now saves a copy on every call.
 - **A UI test typing in the wrong box.** After logging in, the sidebar's API key fields came after the question box, so "the last text box" was actually a key field. The test now finds the question box by name.
 - **Login detection.** At first the app only noticed an API key, not a sign-in made with `ant auth login`. Now it detects both, and the tests are set up so they can never call the real API on a signed-in computer.
+- **Broken tool calls from the free model.** The first full Groq run stopped on program 9, because the model invented a tool called "commentary" and Groq rejected it. The adapter now asks again (up to three times) when that happens. The run also saves after every program, so it continued from where it stopped instead of starting over.
 - **Passwords.** v1 saved plain SHA-256 password hashes with no salt. v2 uses salted PBKDF2, and old accounts get upgraded the next time they log in.
 
 ## What I'd do next
 
-- Run the agent evaluation if I get API credits (it uses the paid Claude API, so I haven't run it), ideally at two or three effort levels to compare quality, time and cost.
+- Run the same evaluation on the Claude backend if I get API credits, and compare it with the free model on quality, time and cost.
+- Write a harder test set. The free agent scored 100% on this one, so it no longer tells me much about where the agent fails.
 - Add more logic-bug examples written by real students.
 - Run a small study comparing how students learn with C.O.D.E. feedback versus plain error messages.
 

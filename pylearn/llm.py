@@ -64,6 +64,20 @@ def make_claude_client(settings: LLMSettings):
     return anthropic.Anthropic(api_key=key) if key else anthropic.Anthropic()
 
 
+def make_agent_client(settings: LLMSettings):
+    """Pick a backend for the review agent: Claude if set up, else free Groq.
+
+    Returns (client, label) or (None, "") when neither is available.
+    """
+    client = make_claude_client(settings)
+    if client is not None:
+        return client, "Claude"
+    if settings.groq_api_key.strip():
+        from .groq_agent import GROQ_AGENT_MODEL, GroqAgentClient
+        return GroqAgentClient(settings.groq_api_key.strip()), f"Groq ({GROQ_AGENT_MODEL}, free)"
+    return None, ""
+
+
 def claude_text(client, prompt: str, max_tokens: int = 4000) -> str | None:
     """One Claude call that returns plain text. Raises anthropic errors to the caller."""
     response = client.beta.messages.create(

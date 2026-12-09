@@ -1,0 +1,1242 @@
+{
+  "system": "agent-groq",
+  "run_at": "2026-12-09T11:44",
+  "partial": false,
+  "records": [
+    {
+      "id": "undefined_name",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "undefined variable A typo in the variable name: you wrote 'nmae' instead of the defined variable 'name'. Python couldn't find a variable called 'nmae'. print(\"Hello, \" + name)  # use the correct variable name"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4161,
+        "output_tokens": 821,
+        "turns": 4
+      },
+      "seconds": 4.1,
+      "error": null,
+      "feedback": {
+        "fixed_code": "name = \"Ana\"\nprint(\"Hello, \" + name)",
+        "issues": [
+          {
+            "cause": "A typo in the variable name: you wrote 'nmae' instead of the defined variable 'name'. Python couldn't find a variable called 'nmae'.",
+            "concept": "undefined variable",
+            "demo": "print(\"Hello, \" + nmae)  # NameError because 'nmae' doesn't exist",
+            "edit": "print(\"Hello, \" + name)  # use the correct variable name",
+            "kind": "crash",
+            "line": 2,
+            "output": "NameError: name 'nmae' is not defined"
+          }
+        ],
+        "next_step": "Try asking the user for their name with input() instead of hard\u2011coding it, then greet them.",
+        "related_lesson_id": "M02",
+        "summary": "Great start! Fixing the typo lets the program greet Ana correctly. Keep experimenting with user input."
+      }
+    },
+    {
+      "id": "str_plus_int",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "type conversion You tried to add a number (int) to a piece of text (str). Python cannot join different types directly. print(\"Age: \" + str(age))   # turn the number into a string first"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_code",
+        "run_pylint",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4151,
+        "output_tokens": 776,
+        "turns": 4
+      },
+      "seconds": 26.4,
+      "error": null,
+      "feedback": {
+        "fixed_code": "age = 20\nprint(\"Age: \" + str(age))",
+        "issues": [
+          {
+            "cause": "You tried to add a number (int) to a piece of text (str). Python cannot join different types directly.",
+            "concept": "type conversion",
+            "demo": "age = 20\nprint(\"Age: \" + age)   # <-- TypeError, because age is an int",
+            "edit": "print(\"Age: \" + str(age))   # turn the number into a string first",
+            "kind": "crash",
+            "line": 2,
+            "output": "TypeError: can only concatenate str (not \"int\") to str"
+          }
+        ],
+        "next_step": "Try printing a number together with text using a comma (print('Age:', age)) or an f\u2011string (print(f'Age: {age}')).",
+        "related_lesson_id": "M02",
+        "summary": "Great start! You created the variable correctly; just remember to turn numbers into strings (or use commas/f\u2011strings) when you want to display them together."
+      }
+    },
+    {
+      "id": "input_not_int",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "type conversion You tried to add a number (10) to the value read from input, but input() returns a string. Adding a string and an int causes a TypeError. n = int(input())  # convert the entered text to an integer before using it in arithmetic"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4118,
+        "output_tokens": 765,
+        "turns": 4
+      },
+      "seconds": 35.7,
+      "error": null,
+      "feedback": {
+        "fixed_code": "n = int(input())\nprint(n + 10)",
+        "issues": [
+          {
+            "cause": "You tried to add a number (10) to the value read from input, but input() returns a string. Adding a string and an int causes a TypeError.",
+            "concept": "type conversion",
+            "demo": "n = input()\nprint(n + 10)   # n is a string, so n + 10 fails",
+            "edit": "n = int(input())  # convert the entered text to an integer before using it in arithmetic",
+            "kind": "crash",
+            "line": 2,
+            "output": "TypeError: can only concatenate str (not \"int\") to str"
+          }
+        ],
+        "next_step": "Try reading two numbers, convert both with int(), and print their sum. This will practice converting input and doing arithmetic with multiple values.",
+        "related_lesson_id": "M02",
+        "summary": "Great start! You correctly read input and attempted the addition. Converting the input to an integer fixes the crash and gives the right result."
+      }
+    },
+    {
+      "id": "index_off_end",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "IndexError The loop goes one step too far because `range(len(scores) + 1)` produces an index equal to the length of the list, which doesn't exist. Change line 2 to:\n```python\nfor i in range(len(scores)):\n```\nNow the loop stops at the last valid index (2)."
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "search_lessons",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 5975,
+        "output_tokens": 1274,
+        "turns": 5
+      },
+      "seconds": 40.1,
+      "error": null,
+      "feedback": {
+        "fixed_code": "scores = [90, 80, 70]\nfor i in range(len(scores)):\n    print(scores[i])",
+        "issues": [
+          {
+            "cause": "The loop goes one step too far because `range(len(scores) + 1)` produces an index equal to the length of the list, which doesn't exist.",
+            "concept": "IndexError",
+            "demo": "scores = [90, 80, 70]\nfor i in range(len(scores) + 1):\n    print(scores[i])\n# When i becomes 3, scores[3] raises IndexError.",
+            "edit": "Change line 2 to:\n```python\nfor i in range(len(scores)):\n```\nNow the loop stops at the last valid index (2).",
+            "kind": "crash",
+            "line": 2,
+            "output": "IndexError: list index out of range"
+          }
+        ],
+        "next_step": "Try looping directly over the items instead of their indices: `for score in scores: print(score)`.",
+        "related_lesson_id": "M04",
+        "summary": "Great effort! You fixed the crash by using the correct range, and now the program prints all scores."
+      }
+    },
+    {
+      "id": "missing_key",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "dictionary get default You tried to read a key that isn\u2019t in the dictionary. print(ages.get(\"bob\", 0))  # safely returns 0 if \"bob\" is missing"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_code",
+        "run_pylint",
+        "search_lessons",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 5837,
+        "output_tokens": 961,
+        "turns": 5
+      },
+      "seconds": 30.3,
+      "error": null,
+      "feedback": {
+        "fixed_code": "ages = {\"ana\": 20}\nprint(ages.get(\"bob\", 0))",
+        "issues": [
+          {
+            "cause": "You tried to read a key that isn\u2019t in the dictionary.",
+            "concept": "dictionary get default",
+            "demo": "ages = {\"ana\": 20}\nprint(ages[\"bob\"])  # raises KeyError",
+            "edit": "print(ages.get(\"bob\", 0))  # safely returns 0 if \"bob\" is missing",
+            "kind": "crash",
+            "line": 2,
+            "output": "KeyError: 'bob'"
+          }
+        ],
+        "next_step": "Add another name, like \"bob\": 30, and try printing both ages[\"bob\"] and ages.get(\"bob\", 0) to see the difference.",
+        "related_lesson_id": "M08",
+        "summary": "Great effort! You discovered how a missing key causes an error and learned the safe way to handle it."
+      }
+    },
+    {
+      "id": "zero_division",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "ZeroDivisionError You tried to divide by the length of the list, but when the list is empty its length is 0. Dividing by zero is not allowed. print(sum(scores) / len(scores) if scores else 0)  # only divide when the list is not empty"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "search_lessons",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 6945,
+        "output_tokens": 1316,
+        "turns": 6
+      },
+      "seconds": 30.0,
+      "error": null,
+      "feedback": {
+        "fixed_code": "scores = []\nprint(sum(scores) / len(scores) if scores else 0)",
+        "issues": [
+          {
+            "cause": "You tried to divide by the length of the list, but when the list is empty its length is 0. Dividing by zero is not allowed.",
+            "concept": "ZeroDivisionError",
+            "demo": "print(sum(scores) / len(scores))  # crashes when scores = []",
+            "edit": "print(sum(scores) / len(scores) if scores else 0)  # only divide when the list is not empty",
+            "kind": "crash",
+            "line": 2,
+            "output": "ZeroDivisionError: division by zero"
+          }
+        ],
+        "next_step": "Now that the program safely handles an empty list, try reading a series of numbers from the user (one per line) until they type \"done\", store them in the list, and then print the average.",
+        "related_lesson_id": "M09",
+        "summary": "Great effort! You spotted the right idea of using sum and len, and with a tiny tweak you avoided the crash. Keep it up!"
+      }
+    },
+    {
+      "id": "missing_argument",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 4,
+          "serious": true,
+          "text": "Function Calls & Arguments The function `describe` is defined to need two pieces of information (name and age), but the call only gave the name. Python couldn't find the missing age and raised an error. Add the missing age argument when calling the function:\nprint(describe(\"Ana\", 20))"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "search_lessons",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 6064,
+        "output_tokens": 990,
+        "turns": 5
+      },
+      "seconds": 30.4,
+      "error": null,
+      "feedback": {
+        "fixed_code": "def describe(name, age):\n    return f\"{name} is {age}\"\n\nprint(describe(\"Ana\", 20))\n",
+        "issues": [
+          {
+            "cause": "The function `describe` is defined to need two pieces of information (name and age), but the call only gave the name. Python couldn't find the missing age and raised an error.",
+            "concept": "Function Calls & Arguments",
+            "demo": "def describe(name, age):\n    return f\"{name} is {age}\"\n\nprint(describe(\"Ana\"))   # <-- missing the second argument",
+            "edit": "Add the missing age argument when calling the function:\nprint(describe(\"Ana\", 20))",
+            "kind": "crash",
+            "line": 4,
+            "output": "TypeError: describe() missing 1 required positional argument: 'age'"
+          }
+        ],
+        "next_step": "Try giving the function a default age, like `def describe(name, age=20):`, so you can call it with just the name if you want.",
+        "related_lesson_id": "M15",
+        "summary": "Great start defining a function! Just remember to match the number of arguments you pass with the parameters the function expects. Now it prints exactly what was asked."
+      }
+    },
+    {
+      "id": "missing_colon",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "Python Syntax Rules Missing colon after the if statement header. if x > 3:"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_pylint",
+        "run_code",
+        "search_lessons",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 6056,
+        "output_tokens": 883,
+        "turns": 5
+      },
+      "seconds": 53.7,
+      "error": null,
+      "feedback": {
+        "fixed_code": "x = 5\nif x > 3:\n    print(\"big\")",
+        "issues": [
+          {
+            "cause": "Missing colon after the if statement header.",
+            "concept": "Python Syntax Rules",
+            "demo": "if x > 3\n    print(\"big\")   # \u2190 no ':' at the end of the line",
+            "edit": "if x > 3:",
+            "kind": "crash",
+            "line": 2,
+            "output": "SyntaxError: expected ':'"
+          }
+        ],
+        "next_step": "Try adding an else branch that prints something else, e.g. `else: print(\"small\")`. This will let you practice writing two different paths.",
+        "related_lesson_id": "M14",
+        "summary": "Great job setting the variable and the condition! Adding the missing colon fixes the syntax error, and the program now prints \"big\" as intended."
+      }
+    },
+    {
+      "id": "self_missing",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 5,
+          "serious": true,
+          "text": "instance methods and self The method `speak` was defined without the required `self` parameter, so Python didn't know which dog's name to use. def speak(self):\n    return self.name + \" says woof\""
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "search_lessons",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 6481,
+        "output_tokens": 1126,
+        "turns": 5
+      },
+      "seconds": 52.2,
+      "error": null,
+      "feedback": {
+        "fixed_code": "class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return self.name + \" says woof\"\n\nprint(Dog(\"Rex\").speak())\n",
+        "issues": [
+          {
+            "cause": "The method `speak` was defined without the required `self` parameter, so Python didn't know which dog's name to use.",
+            "concept": "instance methods and self",
+            "demo": "def speak():\n    return self.name + \" says woof\"\n# Calling Dog(\"Rex\").speak() gives TypeError because self is missing.",
+            "edit": "def speak(self):\n    return self.name + \" says woof\"",
+            "kind": "crash",
+            "line": 5,
+            "output": "TypeError: Dog.speak() takes 0 positional arguments but 1 was given"
+          }
+        ],
+        "next_step": "Try adding another method, like `def fetch(self): return self.name + \" fetches the ball\"`, and call it on a Dog instance.",
+        "related_lesson_id": "M11",
+        "summary": "Great job creating a class and using it! Fixing the missing `self` lets the dog speak correctly. Keep experimenting with more methods."
+      }
+    },
+    {
+      "id": "local_before_assign",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 4,
+          "serious": true,
+          "text": "global variable Inside the function you try to change the variable `count` that was created outside the function. Python thinks `count` is a new local variable, but you never gave it a value first. def add():\n    global count  # tell Python to use the outer `count`\n    count += 1"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4384,
+        "output_tokens": 869,
+        "turns": 4
+      },
+      "seconds": 35.9,
+      "error": null,
+      "feedback": {
+        "fixed_code": "count = 0\n\n\ndef add():\n    global count\n    count += 1\n\nadd()\nprint(count)\n",
+        "issues": [
+          {
+            "cause": "Inside the function you try to change the variable `count` that was created outside the function. Python thinks `count` is a new local variable, but you never gave it a value first.",
+            "concept": "global variable",
+            "demo": "def add():\n    count += 1  # <-- error: Python treats `count` as local here",
+            "edit": "def add():\n    global count  # tell Python to use the outer `count`\n    count += 1",
+            "kind": "crash",
+            "line": 4,
+            "output": "UnboundLocalError: cannot access local variable 'count' where it is not associated with a value"
+          }
+        ],
+        "next_step": "Try writing a function that takes a number as a parameter, adds one to it, and returns the new value. This will let you work with values without needing `global`.",
+        "related_lesson_id": "M02",
+        "summary": "Great start! You created the counter and called the function. Adding the `global` keyword fixes the crash, and now the program prints the expected `1`."
+      }
+    },
+    {
+      "id": "none_from_print",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "return vs print The function `square` uses `print` instead of `return`, so it sends the result to the screen and gives back `None`. Adding 1 to `None` causes a TypeError. Replace the `print` inside `square` with `return`:\n```python\ndef square(n):\n    return n * n\n```"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4317,
+        "output_tokens": 1084,
+        "turns": 4
+      },
+      "seconds": 23.6,
+      "error": null,
+      "feedback": {
+        "fixed_code": "def square(n):\n    return n * n\n\nresult = square(4)\nprint(result + 1)",
+        "issues": [
+          {
+            "cause": "The function `square` uses `print` instead of `return`, so it sends the result to the screen and gives back `None`. Adding 1 to `None` causes a TypeError.",
+            "concept": "return vs print",
+            "demo": "def square(n):\n    print(n * n)   # prints 16 but returns None\n\nresult = square(4)   # result is None\nprint(result + 1)    # TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'",
+            "edit": "Replace the `print` inside `square` with `return`:\n```python\ndef square(n):\n    return n * n\n```",
+            "kind": "crash",
+            "line": 2,
+            "output": "Traceback (most recent call last):\n  File \"student.py\", line 5, in <module>\n    print(result + 1)\nTypeError: unsupported operand type(s) for +: 'NoneType' and 'int'"
+          }
+        ],
+        "next_step": "Try writing a function that both prints a friendly message and also returns a value, then use that returned value in further calculations.",
+        "related_lesson_id": "M06",
+        "summary": "Great effort! You correctly called the function, and after fixing the return, the program now prints 17 as required."
+      }
+    },
+    {
+      "id": "list_method_returns_none",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "list.sort vs sorted list.sort() sorts the list in place and returns None. Assigning its result to nums overwrites the list with None. Replace line 2 with:\nnums.sort()\n# This sorts the existing list without changing the variable itself."
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 2999,
+        "output_tokens": 772,
+        "turns": 3
+      },
+      "seconds": 10.8,
+      "error": null,
+      "feedback": {
+        "fixed_code": "nums = [3, 1, 2]\nnums.sort()\nprint(nums[0])",
+        "issues": [
+          {
+            "cause": "list.sort() sorts the list in place and returns None. Assigning its result to nums overwrites the list with None.",
+            "concept": "list.sort vs sorted",
+            "demo": "nums = [3, 1, 2]\nnums = nums.sort()  # nums is now None\nprint(nums)  # prints None",
+            "edit": "Replace line 2 with:\nnums.sort()\n# This sorts the existing list without changing the variable itself.",
+            "kind": "crash",
+            "line": 2,
+            "output": "TypeError: 'NoneType' object is not subscriptable"
+          }
+        ],
+        "next_step": "Try using the built\u2011in sorted() function, which returns a new sorted list, e.g., nums = sorted(nums).",
+        "related_lesson_id": "M03",
+        "summary": "Great effort! You correctly created a list and tried to sort it. Fixing the use of sort() will give you the smallest number as intended."
+      }
+    },
+    {
+      "id": "range_off_by_one",
+      "kind": "logic",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 1,
+          "serious": true,
+          "text": "range end exclusive The `range` end value is exclusive, so `range(1,5)` stops at 4 and never prints 5. Change the end value to 6 so that 5 is included:\n```python\nfor i in range(1, 6):\n    print(i)\n```"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "search_lessons",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 9012,
+        "output_tokens": 1662,
+        "turns": 7
+      },
+      "seconds": 44.8,
+      "error": null,
+      "feedback": {
+        "fixed_code": "for i in range(1, 6):\n    print(i)\n",
+        "issues": [
+          {
+            "cause": "The `range` end value is exclusive, so `range(1,5)` stops at 4 and never prints 5.",
+            "concept": "range end exclusive",
+            "demo": "for i in range(1, 5):\n    print(i)   # prints 1,2,3,4",
+            "edit": "Change the end value to 6 so that 5 is included:\n```python\nfor i in range(1, 6):\n    print(i)\n```",
+            "kind": "logic",
+            "line": 1,
+            "output": "1\n2\n3\n4\n"
+          }
+        ],
+        "next_step": "Try changing the start number, e.g. `range(0, 5)`, and see what numbers appear. Notice how the start is inclusive and the end is exclusive.",
+        "related_lesson_id": "M04",
+        "summary": "Great effort! You correctly used a for loop and print. After fixing the range, the program prints exactly the numbers 1 to 5 as required. Keep experimenting with range to become comfortable with its inclusive start and exclusive end."
+      }
+    },
+    {
+      "id": "accumulator_reset",
+      "kind": "logic",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 3,
+          "serious": true,
+          "text": "accumulator initialization The variable `total` is reset to 0 inside the loop, so each iteration discards the previous sum and only the last number is kept. Move `total = 0` before the `for` loop and remove it from inside the loop:\n\n```python\nnums = [1, 2, 3, 4]\n\ntotal = 0          # initialize once\nfor n in nums:\n    total += n    # add each number\nprint(total)\n```"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "search_lessons",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 7718,
+        "output_tokens": 1428,
+        "turns": 6
+      },
+      "seconds": 40.3,
+      "error": null,
+      "feedback": {
+        "fixed_code": "nums = [1, 2, 3, 4]\n\ntotal = 0\nfor n in nums:\n    total += n\nprint(total)\n",
+        "issues": [
+          {
+            "cause": "The variable `total` is reset to 0 inside the loop, so each iteration discards the previous sum and only the last number is kept.",
+            "concept": "accumulator initialization",
+            "demo": "for n in nums:\n    total = 0   # <-- resets every time\n    total += n\n# after the loop, total is just the last n (4)",
+            "edit": "Move `total = 0` before the `for` loop and remove it from inside the loop:\n\n```python\nnums = [1, 2, 3, 4]\n\ntotal = 0          # initialize once\nfor n in nums:\n    total += n    # add each number\nprint(total)\n```",
+            "kind": "logic",
+            "line": 3,
+            "output": "4\n"
+          }
+        ],
+        "next_step": "Try writing the same sum using Python's built\u2011in `sum()` function: `print(sum(nums))`. It shows a shorter way to add up a list.",
+        "related_lesson_id": "M04",
+        "summary": "Great effort! You correctly used a loop, and after fixing where `total` is initialized the program now prints the right sum."
+      }
+    },
+    {
+      "id": "return_inside_loop",
+      "kind": "logic",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 5,
+          "serious": true,
+          "text": "return placement The `return` statement is placed inside the `for` loop, so the function exits after adding the first number. Move the `return s` line out of the loop so it runs after the loop finishes:\n    for n in nums:\n        s += n\n    return s"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4236,
+        "output_tokens": 869,
+        "turns": 4
+      },
+      "seconds": 15.9,
+      "error": null,
+      "feedback": {
+        "fixed_code": "def total(nums):\n    s = 0\n    for n in nums:\n        s += n\n    return s\n\nprint(total([1, 2, 3]))",
+        "issues": [
+          {
+            "cause": "The `return` statement is placed inside the `for` loop, so the function exits after adding the first number.",
+            "concept": "return placement",
+            "demo": "def total(nums):\n    s = 0\n    for n in nums:\n        s += n\n        return s   # <-- returns after first iteration",
+            "edit": "Move the `return s` line out of the loop so it runs after the loop finishes:\n    for n in nums:\n        s += n\n    return s",
+            "kind": "logic",
+            "line": 5,
+            "output": "1"
+          }
+        ],
+        "next_step": "Try writing a function that multiplies all numbers in a list. Remember to place the `return` after the loop, just like we did here.",
+        "related_lesson_id": "M03",
+        "summary": "Great effort! You correctly set up a loop and accumulation, but the return was in the wrong place. After moving it, the function now gives the correct sum."
+      }
+    },
+    {
+      "id": "wrong_comparison",
+      "kind": "logic",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "comparison operators The condition uses '>' which only true for scores greater than 60, but the task says 60 or more should pass. Change the operator to '>=' on line 2:\nif score >= 60:"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4114,
+        "output_tokens": 767,
+        "turns": 4
+      },
+      "seconds": 36.8,
+      "error": null,
+      "feedback": {
+        "fixed_code": "score = 60\nif score >= 60:\n    print(\"pass\")\nelse:\n    print(\"fail\")",
+        "issues": [
+          {
+            "cause": "The condition uses '>' which only true for scores greater than 60, but the task says 60 or more should pass.",
+            "concept": "comparison operators",
+            "demo": "score = 60\nif score > 60:\n    print(\"pass\")\nelse:\n    print(\"fail\")  # prints 'fail' because 60 is not > 60",
+            "edit": "Change the operator to '>=' on line 2:\nif score >= 60:",
+            "kind": "logic",
+            "line": 2,
+            "output": "fail"
+          }
+        ],
+        "next_step": "Try changing the score variable to different numbers (like 59, 61) and see how the program reacts.",
+        "related_lesson_id": "M03",
+        "summary": "Good job setting up the if\u2011else structure! Just adjust the comparison so that a score of exactly 60 is counted as a pass."
+      }
+    },
+    {
+      "id": "elif_order",
+      "kind": "logic",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "if/elif order The program checks the lower threshold (>= 80) before the higher one (>= 90). Because 95 is also >= 80, the first `if` runs and the `elif` is never reached, so it prints the wrong grade. Swap the two conditions so the higher grade is tested first:\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "run_code",
+        "run_code",
+        "run_code",
+        "run_code",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 11639,
+        "output_tokens": 1897,
+        "turns": 9
+      },
+      "seconds": 75.1,
+      "error": null,
+      "feedback": {
+        "fixed_code": "score = 95\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")",
+        "issues": [
+          {
+            "cause": "The program checks the lower threshold (>= 80) before the higher one (>= 90). Because 95 is also >= 80, the first `if` runs and the `elif` is never reached, so it prints the wrong grade.",
+            "concept": "if/elif order",
+            "demo": "if score >= 80:\n    print(\"B\")   # runs first, prints B even though score is 95\nelif score >= 90:\n    print(\"A\")   # never reached",
+            "edit": "Swap the two conditions so the higher grade is tested first:\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")",
+            "kind": "logic",
+            "line": 2,
+            "output": "B\n"
+          }
+        ],
+        "next_step": "Add an `else` clause to handle scores below 80, e.g., printing \"C\" or \"F\".",
+        "related_lesson_id": "M02",
+        "summary": "Great effort! You correctly used `if`/`elif`, but the order mattered. After fixing it, the program now prints the right grade."
+      }
+    },
+    {
+      "id": "integer_division",
+      "kind": "logic",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "division operators Used floor division (//) which discards the fractional part, so the average became 7 instead of 7.5. Change the operator from // to / on line 2:\nprint((a + b) / 2)"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "run_code",
+        "search_lessons",
+        "search_lessons",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 11608,
+        "output_tokens": 1796,
+        "turns": 9
+      },
+      "seconds": 47.3,
+      "error": null,
+      "feedback": {
+        "fixed_code": "a, b = 7, 8\nprint((a + b) / 2)",
+        "issues": [
+          {
+            "cause": "Used floor division (//) which discards the fractional part, so the average became 7 instead of 7.5.",
+            "concept": "division operators",
+            "demo": "print((7 + 8) // 2)   # -> 7   (floor division)\nprint((7 + 8) / 2)    # -> 7.5 (true division)",
+            "edit": "Change the operator from // to / on line 2:\nprint((a + b) / 2)",
+            "kind": "logic",
+            "line": 2,
+            "output": "7"
+          }
+        ],
+        "next_step": "Try printing the average of two numbers you read from input, remembering to convert the input strings to numbers with int() or float().",
+        "related_lesson_id": "",
+        "summary": "Great job setting up the variables! Just remember to use / for a normal average so you keep the decimal part."
+      }
+    },
+    {
+      "id": "and_or_mixup",
+      "kind": "logic",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "and vs or Used the wrong logical operator: `or` checks if either condition is true, but the task required both conditions to be true. Replace `or` with `and` on line 2:\nif age >= 18 and has_id:"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "run_code",
+        "run_code",
+        "search_lessons",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 8422,
+        "output_tokens": 1865,
+        "turns": 7
+      },
+      "seconds": 50.9,
+      "error": null,
+      "feedback": {
+        "fixed_code": "age, has_id = 20, False\nif age >= 18 and has_id:\n    print(\"ok\")\nelse:\n    print(\"denied\")",
+        "issues": [
+          {
+            "cause": "Used the wrong logical operator: `or` checks if either condition is true, but the task required both conditions to be true.",
+            "concept": "and vs or",
+            "demo": "if age >= 18 or has_id:\n    print(\"ok\")  # prints ok even when has_id is False",
+            "edit": "Replace `or` with `and` on line 2:\nif age >= 18 and has_id:",
+            "kind": "logic",
+            "line": 2,
+            "output": "ok\n"
+          }
+        ],
+        "next_step": "Try changing `has_id` to True and run the program again; you should see \"ok\" printed now.",
+        "related_lesson_id": "M04",
+        "summary": "Great effort! You just needed the correct logical operator. After fixing it, the program behaves as expected."
+      }
+    },
+    {
+      "id": "string_not_mutated",
+      "kind": "logic",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 2,
+          "serious": true,
+          "text": "string methods return new values String methods like .upper() do not change the original string; they return a new string. name = name.upper()   # store the returned uppercase string back into name"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 2814,
+        "output_tokens": 621,
+        "turns": 3
+      },
+      "seconds": 11.1,
+      "error": null,
+      "feedback": {
+        "fixed_code": "name = \"ana\"\nname = name.upper()\nprint(name)",
+        "issues": [
+          {
+            "cause": "String methods like .upper() do not change the original string; they return a new string.",
+            "concept": "string methods return new values",
+            "demo": "name = \"ana\"\nname.upper()   # returns \"ANA\" but you ignore it\nprint(name)    # still prints \"ana\"",
+            "edit": "name = name.upper()   # store the returned uppercase string back into name",
+            "kind": "logic",
+            "line": 2,
+            "output": "ana"
+          }
+        ],
+        "next_step": "Try printing the result directly with `print(name.upper())` or experiment with other string methods like `.lower()` or `.title()`.",
+        "related_lesson_id": "M02",
+        "summary": "Great start! You learned that string methods give you a new string, so you need to keep the result. Now the program prints \"ANA\" as required."
+      }
+    },
+    {
+      "id": "mutating_while_iterating",
+      "kind": "logic",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 4,
+          "serious": true,
+          "text": "modifying list while iterating You changed the list you are looping over. Removing items while iterating makes the loop skip some elements. Use a new list (or list comprehension) that collects only the odd numbers:\n\nnums = [n for n in nums if n % 2 != 0]\n# now nums is [1, 3]"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_code",
+        "run_pylint",
+        "search_lessons",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 5897,
+        "output_tokens": 1262,
+        "turns": 5
+      },
+      "seconds": 22.7,
+      "error": null,
+      "feedback": {
+        "fixed_code": "nums = [1, 2, 4, 3]\nnums = [n for n in nums if n % 2 != 0]\nprint(nums)",
+        "issues": [
+          {
+            "cause": "You changed the list you are looping over. Removing items while iterating makes the loop skip some elements.",
+            "concept": "modifying list while iterating",
+            "demo": "nums = [1, 2, 4, 3]\nfor n in nums:\n    if n % 2 == 0:\n        nums.remove(n)   # removes 2, then the loop moves to the next index, skipping 4",
+            "edit": "Use a new list (or list comprehension) that collects only the odd numbers:\n\nnums = [n for n in nums if n % 2 != 0]\n# now nums is [1, 3]",
+            "kind": "logic",
+            "line": 4,
+            "output": "[1, 4, 3]\\n  # The even number 4 was missed because the list changed during the loop."
+          }
+        ],
+        "next_step": "Try writing the same task using a simple `for` loop that builds a new list, e.g., `odd_nums = []` and `odd_nums.append(n)` when `n` is odd.",
+        "related_lesson_id": "",
+        "summary": "Great effort! You discovered that removing items while looping can cause skips. Using a list comprehension (or building a new list) fixes the problem and gives the correct result."
+      }
+    },
+    {
+      "id": "while_never_updates",
+      "kind": "logic",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 4,
+          "serious": true,
+          "text": "loop control / updating variables The loop variable `n` never changes inside the while\u2011loop, so the condition `n > 0` stays true forever. Replace `n + 1` with `n -= 1` (or `n = n - 1`). This actually subtracts 1 from `n` each time, so the loop will eventually stop."
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_code",
+        "run_pylint",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 16257,
+        "output_tokens": 983,
+        "turns": 4
+      },
+      "seconds": 109.6,
+      "error": null,
+      "feedback": {
+        "fixed_code": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1\nprint(\"go\")",
+        "issues": [
+          {
+            "cause": "The loop variable `n` never changes inside the while\u2011loop, so the condition `n > 0` stays true forever.",
+            "concept": "loop control / updating variables",
+            "demo": "n = 3\nwhile n > 0:\n    print(n)\n    n + 1   # this line does nothing, `n` stays 3 \u2192 infinite loop",
+            "edit": "Replace `n + 1` with `n -= 1` (or `n = n - 1`). This actually subtracts 1 from `n` each time, so the loop will eventually stop.",
+            "kind": "logic",
+            "line": 4,
+            "output": "The program never finishes; it keeps printing 3 forever (eventually timed out)."
+          }
+        ],
+        "next_step": "Try writing the same countdown using a `for` loop: `for i in range(3, 0, -1): print(i)`. It\u2019s a handy way to count down without manually updating a variable.",
+        "related_lesson_id": "M04",
+        "summary": "Great effort! You set up the loop correctly, but the counter wasn\u2019t being updated. Fixing that makes the program count down and finish with \"go\"."
+      }
+    },
+    {
+      "id": "default_mutable_arg",
+      "kind": "logic",
+      "found": true,
+      "concept": true,
+      "fix_correct": true,
+      "reported": [
+        {
+          "line": 1,
+          "serious": true,
+          "text": "mutable default argument Using a mutable default argument (the list `[]`) means the same list is reused each time the function is called. def add(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items"
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_code",
+        "search_lessons",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4511,
+        "output_tokens": 1069,
+        "turns": 4
+      },
+      "seconds": 18.0,
+      "error": null,
+      "feedback": {
+        "fixed_code": "def add(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items\n\nprint(add(\"a\"))\nprint(add(\"b\"))",
+        "issues": [
+          {
+            "cause": "Using a mutable default argument (the list `[]`) means the same list is reused each time the function is called.",
+            "concept": "mutable default argument",
+            "demo": "def add(item, items=[]):\n    items.append(item)\n    return items\n\nprint(add('a'))  # -> ['a']\nprint(add('b'))  # -> ['a', 'b']  # unexpected\n",
+            "edit": "def add(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items",
+            "kind": "logic",
+            "line": 1,
+            "output": "First call prints ['a']\nSecond call prints ['a', 'b'] (should be ['b'])"
+          }
+        ],
+        "next_step": "Try calling `add` with an explicit list, e.g., `add('c', ['x', 'y'])`, and see how the function returns a new list without affecting other calls.",
+        "related_lesson_id": "M15",
+        "summary": "Great effort! You discovered how default arguments work, and now you know why mutable defaults can cause surprises. Keep experimenting with passing your own lists."
+      }
+    },
+    {
+      "id": "clean_average",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": [],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "search_lessons",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4997,
+        "output_tokens": 656,
+        "turns": 4
+      },
+      "seconds": 21.3,
+      "error": null,
+      "feedback": {
+        "fixed_code": "def average(scores):\n    return sum(scores) / len(scores)\n\nprint(average([80, 90, 100]))",
+        "issues": [],
+        "next_step": "Try extending the program to read scores from the user (using input) and compute the average of any number of scores.",
+        "related_lesson_id": "M06",
+        "summary": "Your code works perfectly and prints the correct average. Well done! Keep experimenting with user input to strengthen your skills."
+      }
+    },
+    {
+      "id": "clean_dict_loop",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": [],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "search_lessons",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 5120,
+        "output_tokens": 727,
+        "turns": 4
+      },
+      "seconds": 21.3,
+      "error": null,
+      "feedback": {
+        "fixed_code": "prices = {\"apple\": 1.5, \"pear\": 2}\nfor fruit, price in prices.items():\n    print(fruit, price)",
+        "issues": [],
+        "next_step": "Try formatting the output with f-strings, e.g., `print(f\"The price of {fruit} is ${price:.2f}\")` to show two decimal places.",
+        "related_lesson_id": "M04",
+        "summary": "Your code works perfectly and prints each fruit with its price. Well done!"
+      }
+    },
+    {
+      "id": "clean_try_except",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": [],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4189,
+        "output_tokens": 595,
+        "turns": 4
+      },
+      "seconds": 17.8,
+      "error": null,
+      "feedback": {
+        "fixed_code": "text = \"abc\"\ntry:\n    print(int(text))\nexcept ValueError:\n    print(\"not a number\")\n",
+        "issues": [],
+        "next_step": "Try the same idea with a different kind of conversion, e.g., converting a string to a floating\u2011point number with `float()`. What happens if the input is \"3.14\" versus \"hello\"?",
+        "related_lesson_id": "M07",
+        "summary": "Great job! Your code correctly catches the ValueError and prints the required message. Keep experimenting with other conversions and error types to deepen your understanding."
+      }
+    },
+    {
+      "id": "clean_class",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": [],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4473,
+        "output_tokens": 639,
+        "turns": 4
+      },
+      "seconds": 15.5,
+      "error": null,
+      "feedback": {
+        "fixed_code": "class Rectangle:\n    def __init__(self, w, h):\n        self.w = w\n        self.h = h\n\n    def area(self):\n        return self.w * self.h\n\nprint(Rectangle(3, 4).area())",
+        "issues": [],
+        "next_step": "Try adding a method that returns the rectangle's perimeter (2 * (w + h)) and print that value as well.",
+        "related_lesson_id": "M03",
+        "summary": "Great job! Your code correctly defines a class, creates an instance, and prints the rectangle's area. Keep experimenting with more methods to deepen your understanding."
+      }
+    },
+    {
+      "id": "clean_while_input",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": [],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_pylint",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 4399,
+        "output_tokens": 673,
+        "turns": 4
+      },
+      "seconds": 14.6,
+      "error": null,
+      "feedback": {
+        "fixed_code": "count = 0\nwhile True:\n    word = input()\n    if word == \"stop\":\n        break\n    count += 1\nprint(count)",
+        "issues": [],
+        "next_step": "Try counting how many times a specific word (e.g., \"apple\") appears before \"stop\", and then print a friendly summary message.",
+        "related_lesson_id": "M02",
+        "summary": "Your program correctly reads words until \"stop\" and prints the count. No errors were found, and it works as intended. Great job!"
+      }
+    },
+    {
+      "id": "clean_comprehension",
+      "kind": "clean",
+      "false_alarm": true,
+      "reported": [
+        {
+          "line": 1,
+          "serious": true,
+          "text": "printing each item on new line The code prints the whole list of squares at once, showing brackets and commas, while the task asks to print each square separately. Replace the list comprehension with a simple loop:\nfor n in range(1, 5):\n    print(n * n)\n# This prints each square on its own line."
+        }
+      ],
+      "stop": "submitted",
+      "steps": [
+        "run_code",
+        "run_code",
+        "run_code",
+        "run_pylint",
+        "run_code",
+        "search_lessons",
+        "run_code",
+        "verify_fix"
+      ],
+      "usage": {
+        "input_tokens": 10546,
+        "output_tokens": 2093,
+        "turns": 8
+      },
+      "seconds": 47.0,
+      "error": null,
+      "feedback": {
+        "fixed_code": "for n in range(1, 5):\n    print(n * n)",
+        "issues": [
+          {
+            "cause": "The code prints the whole list of squares at once, showing brackets and commas, while the task asks to print each square separately.",
+            "concept": "printing each item on new line",
+            "demo": "print([n * n for n in range(1, 5)])\n# Output: [1, 4, 9, 16]",
+            "edit": "Replace the list comprehension with a simple loop:\nfor n in range(1, 5):\n    print(n * n)\n# This prints each square on its own line.",
+            "kind": "logic",
+            "line": 1,
+            "output": "[1, 4, 9, 16]\n"
+          }
+        ],
+        "next_step": "Try using a list comprehension to *create* a list of squares, then loop over it to print each element. This combines the compactness of comprehensions with the clear output format.",
+        "related_lesson_id": "T03",
+        "summary": "Great job using a list comprehension! The only tweak needed is to print each square on its own line, which matches the task description."
+      }
+    }
+  ]
+}
