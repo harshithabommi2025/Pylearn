@@ -307,21 +307,15 @@ if st.session_state.logged_in:
         st.divider()
         with st.expander("🤖 AI Settings", expanded=False):
             st.markdown("Everything works without a key. A **free Groq key** turns on AI answers "
-                        "and the review agent. A local **Ollama** model adds AI answers.")
+                        "and the review agent.")
             g_key = st.text_input("Groq API key (free)", value=st.session_state.groq_api_key,
                                   type="password", placeholder="gsk_...",
                                   help="Free at console.groq.com → API Keys")
-            st.markdown("**Optional, paid:** an Anthropic key runs the review agent on Claude "
-                        "instead of Groq. Leave it blank to skip.")
-            a_key = st.text_input("Anthropic API key (optional, paid)",
-                                  value=st.session_state.anthropic_api_key,
-                                  type="password", placeholder="sk-ant-...",
-                                  help="Billed per use at console.anthropic.com. Kept in this browser session only.")
+            a_key = st.session_state.anthropic_api_key      # Claude: env var / secrets only, not shown
             if (a_key, g_key) != (st.session_state.anthropic_api_key, st.session_state.groq_api_key):
                 st.session_state.anthropic_api_key, st.session_state.groq_api_key = a_key, g_key
                 st.session_state.llm_source = None
                 st.rerun()
-            st.caption("Or run Ollama locally: `ollama run phi3:mini`")
         s = settings()
         if s.claude_enabled:
             st.success("🟢 Claude review agent ready")
@@ -654,7 +648,7 @@ elif page == "about":
          "A 15-module curriculum in four tiers (Foundations → Core Building Blocks → Advanced Topics → "
          "Precision & Safety), each with a lesson, a targeted challenge and adaptive feedback."),
         ("🤖 Adaptive Feedback System",
-         "A layered pipeline: a review agent (free on Groq, or on Claude) that runs, lints and verifies "
+         "A layered pipeline: a free review agent (on Groq) that runs, lints and verifies "
          "code; pylint plus a single LLM call (local Ollama); and a rule-based fallback that works offline."),
         ("👤 Learner Profile & Personalisation",
          "An onboarding questionnaire (experience, topics covered, confidence with errors) that "
@@ -677,7 +671,7 @@ elif page == "about":
 
 **Code analysis** — pylint (JSON output) and a time-limited code runner
 
-**AI** — tool-using review agent on Groq (free) or Claude, local Ollama, rule-based fallback
+**AI** — free tool-using review agent on Groq, local Ollama, rule-based fallback
 """)
     c2.markdown("""
 **Retrieval** — keyword search over lessons and FAQ (no embeddings, deterministic)

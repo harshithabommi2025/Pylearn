@@ -73,8 +73,8 @@ def make_agent_client(settings: LLMSettings):
     if client is not None:
         return client, "Claude"
     if settings.groq_api_key.strip():
-        from .groq_agent import GROQ_AGENT_MODEL, GroqAgentClient
-        return GroqAgentClient(settings.groq_api_key.strip()), f"Groq ({GROQ_AGENT_MODEL}, free)"
+        from .groq_agent import GroqAgentClient
+        return GroqAgentClient(settings.groq_api_key.strip()), "free, on Groq"
     return None, ""
 
 

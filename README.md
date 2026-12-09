@@ -92,11 +92,10 @@ On a Mac you can also double-click **Start PyLearn.command**.
 
 The app is free to run as is. To turn on the review agent and AI answers, get a free key at console.groq.com and paste it into **AI Settings** in the sidebar (or set `GROQ_API_KEY`). A local `ollama run phi3:mini` also gives AI answers, but not the agent.
 
-Running the agent on Claude is optional and uses the paid Anthropic API. To do that, use one of these:
+If you have Anthropic API access, the agent can run on Claude instead. The app picks it up automatically from either of these:
 
 - sign in once with `ant auth login`
 - set `ANTHROPIC_API_KEY`
-- paste a key into **AI Settings** in the sidebar
 
 It uses `claude-opus-5-5` by default, and you can change that with `PYLEARN_CLAUDE_MODEL`.
 
