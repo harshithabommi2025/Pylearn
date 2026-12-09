@@ -4,68 +4,69 @@
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-**An AI tutor that helps beginners understand Python code, including the code an AI assistant wrote for them.**
+PyLearn is a Python tutor for beginners. You paste in some code, maybe code a chatbot wrote for you, and it tells you what the code actually does and why it breaks.
 
-Beginners now get working-looking code from chatbots faster than they can understand it. When it breaks, Python's error messages and linters say *what* failed, not *why*, and they say nothing at all about code that runs but gives the wrong answer. PyLearn closes that gap: a student pastes code (or works through a lesson challenge), and a **Claude review agent** runs it, lints it, looks up the matching lesson, writes a corrected version, **proves the fix works**, and explains each mistake in a fixed teaching format.
+I started it as my graduate research project at the University of Central Oklahoma. While tutoring, I kept seeing the same thing: students could get working-looking code out of ChatGPT in seconds, but when it failed they had no idea why. Python's error messages tell you *what* went wrong, not *why*. And when code runs but gives the wrong answer, you get no message at all.
 
-*RCSA graduate research project, University of Central Oklahoma.*
-
----
+![A PyLearn lesson](docs/images/lesson.png)
 
 ## What it does
 
-| Feature | How it works |
-|---|---|
-| **Claude review agent** | Claude calls tools in a loop: `run_code`, `run_pylint`, `search_lessons`, then `submit_feedback`. PyLearn re-runs the agent's corrected program and sends it back for repair if it still fails. The student can open "How the agent checked your code" to see every step. |
-| **C.O.D.E. feedback** | Every problem is explained as **C**ause, **O**utput, **D**emo, **E**dit, personalised to the learner's level and confidence. |
-| **15-module curriculum** | Lessons written in the **L.E.A.R.N.** format (Label, Example, Analogy, Rule, Note), each with a coding challenge. |
-| **Ask PyLearn** | Answers questions from a built-in knowledge base first (instant, free, vetted), and only calls an LLM when no built-in answer fits. |
-| **Learn any topic** | Generates a full L.E.A.R.N. lesson on any Python topic. |
-| **Works without AI** | No key? PyLearn falls back to Groq, then a local Ollama model, then rule-based explanations. Every feature still works. |
+- **Lessons.** There are 15 modules, from variables up to classes. Each one follows a format I call **L.E.A.R.N.**: Label, Example, Analogy, Rule, Note. Every module ends with a short coding challenge.
+- **Feedback on your code.** Each mistake is explained as **C.O.D.E.**: the Cause, the Output Python gave, a small Demo of the mistake, and the Edit that fixes it. The wording changes with your level, so a complete beginner gets simpler explanations than someone with a few months of practice.
+- **A Claude review agent.** If you've set up an Anthropic key, Claude reviews your code with tools instead of just guessing. It can run your code, lint it, and look up the matching lesson. When it suggests a fix, PyLearn runs that fix itself before showing it to you. You can open "How the agent checked your code" to see every step it took.
+- **Ask PyLearn.** You can ask any Python question. Common ones ("print vs return", "what does self mean") are answered from lessons I wrote, instantly and for free. Anything else goes to the AI.
+- **It works without AI too.** With no key it uses Groq or a local Ollama model, and with neither it falls back to explanations I wrote by hand.
 
 ## How the review agent works
 
 ```mermaid
 flowchart LR
-    S[Student code + task] --> C{Claude}
-    C -- run_code --> R[Run in a separate<br/>process, 5 s limit]
+    S[Your code + the task] --> C{Claude}
+    C -- run_code --> R[Runs it in a separate<br/>process, 5 s limit]
     C -- run_pylint --> P[pylint, beginner rules]
-    C -- search_lessons --> K[Lesson knowledge base]
+    C -- search_lessons --> K[PyLearn's lessons]
     R & P & K --> C
-    C -- submit_feedback --> V{PyLearn re-runs<br/>the corrected code}
-    V -- still fails --> C
-    V -- works --> F[C.O.D.E. feedback<br/>+ verified fix]
+    C -- submit_feedback --> V{PyLearn runs<br/>the fixed code}
+    V -- still broken --> C
+    V -- works --> F[C.O.D.E. feedback<br/>+ a fix that runs]
 ```
 
-Design choices, and why:
+A few decisions I made on purpose:
 
-- **A manual tool-use loop on the Messages API** (`pylearn/agent.py`, about 150 lines) rather than a framework, so every step is visible, logged and testable with a fake client.
-- **Structured output through a `submit_feedback` tool** with a strict JSON schema. The UI renders it, and the evaluation scores it, without parsing free text.
-- **Verify, don't trust.** The agent's fix is executed by PyLearn, not by the model. A failing fix goes back to Claude once with the error; if it still fails, the student is told the fix is unconfirmed.
-- **Graceful degradation.** Claude → Groq → Ollama → rule-based. A broken key or no network never breaks a lesson.
+- **I wrote the loop myself** (`pylearn/agent.py`, about 150 lines) instead of using an agent framework. That way I can explain every line, and I can test it with a fake client without spending money.
+- **Feedback comes back as JSON** through a `submit_feedback` tool with a strict schema. The app and the evaluation both read the same structure, so nobody has to parse paragraphs of text.
+- **I don't trust the model's fix.** PyLearn runs it. If it still fails, Claude gets the error back and one more try. If it fails again, the student sees a warning that the fix couldn't be confirmed.
+- **The free paths stay.** If the key is wrong or there's no internet, the lesson still works.
 
-## Evaluation
+## Does it actually help? The evaluation
 
-`eval/` holds **29 labelled beginner programs**: 12 that crash, 11 that run but give the wrong answer, and 6 correct programs that should get no complaints. Every label is machine-checked (`--check` proves crash cases crash on the labelled line, logic cases print the wrong answer, and each reference fix prints the expected output).
+I wanted numbers instead of "it seems better", so I built a small test set in `eval/`. It has 29 short beginner programs:
 
-Each feedback system is scored on four things:
+- 12 that crash
+- 11 that run but print the wrong answer (logic bugs)
+- 6 that are correct, to check that the reviewer doesn't invent problems
 
-- **Found bug**: did it point within one line of the *root cause* (not just where the crash appears)?
-- **Right concept**: does the explanation name the labelled concept?
-- **Working fix**: does the suggested program print exactly the expected output?
-- **False alarms**: did it report a crash or logic problem in correct code?
+Each program is labelled with the line where the real mistake is, the concept behind it, and a correct version. Before scoring anything, `python eval/run_eval.py --check` runs every program to make sure the labels are right. Each crash has to happen on the labelled line, and each correct version has to print the expected output.
 
-Baseline results (`python eval/run_eval.py`):
+Then each feedback method is scored on four questions:
 
-| System | Found bug: crashes | Found bug: logic | Right concept | Working fix | False alarms |
+- **Found the bug:** did it point within one line of the real mistake? Pointing at the line where the crash shows up doesn't count if the mistake is somewhere else.
+- **Right concept:** does the explanation name the right idea?
+- **Working fix:** does the suggested code print exactly the right output?
+- **False alarms:** did it report a problem in code that was fine?
+
+Results so far:
+
+| Method | Crashes found | Logic bugs found | Right concept | Working fix | False alarms |
 |---|---|---|---|---|---|
 | pylint only (PyLearn v1) | 4/12 (33%) | 1/11 (9%) | 4/23 (17%) | n/a | 0/6 |
-| Python's own traceback | 10/12 (83%) | 0/11 (0%) | 9/23 (39%) | n/a | 0/6 |
-| **Claude review agent** | *run `python eval/run_eval.py --system agent`* | | | | |
+| Python's own error message | 10/12 (83%) | 0/11 (0%) | 9/23 (39%) | n/a | 0/6 |
+| Claude review agent | *not run yet* | | | | |
 
-The baselines show the gap the agent is meant to close: static analysis misses most real bugs, and no traceback exists for a logic bug. Full per-case results are in `eval/results/`.
+The first two rows are why I built the agent. My first version relied on pylint, and pylint missed two out of three crashing bugs. Neither method can see a logic bug at all. You can run the agent row with `python eval/run_eval.py --system agent`. Per-program results are saved in `eval/results/`.
 
-## Run it
+## Running it
 
 ```bash
 git clone https://github.com/harshithabommi2025/Pylearn.git
@@ -77,44 +78,49 @@ streamlit run app.py
 
 On a Mac you can also double-click **Start PyLearn.command**.
 
-**AI setup (optional):** sign in once with `ant auth login` (the Anthropic CLI), or set `ANTHROPIC_API_KEY`, or paste a key into **AI Settings** in the sidebar. The model defaults to `claude-opus-5-5`; set `PYLEARN_CLAUDE_MODEL` to change it. A free Groq key or a local `ollama run phi3:mini` also work, without the agent.
+To turn on the Claude agent, do one of these:
 
-> `run_code` executes student code in a separate, time-limited process. That is fine for a tool you run on your own machine, but it is not a security sandbox. Set `PYLEARN_ALLOW_RUN=0` before hosting PyLearn for other people.
+- sign in once with `ant auth login`
+- set `ANTHROPIC_API_KEY`
+- paste a key into **AI Settings** in the sidebar
+
+It uses `claude-opus-5-5` by default, and you can change that with `PYLEARN_CLAUDE_MODEL`. A free Groq key or `ollama run phi3:mini` also works, but without the agent.
+
+> PyLearn runs student code in a separate process with a time limit. That's fine on your own computer, but it isn't a real sandbox. If you host it for other people, set `PYLEARN_ALLOW_RUN=0`.
 
 ## Tests
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q                               # 36 tests: retrieval, prompts, analysis, storage, agent loop, UI
-python eval/run_eval.py --check         # verify the evaluation labels
+pytest -q
+python eval/run_eval.py --check
 ```
 
-The agent tests use a scripted fake client, so they check the loop (tool results matched to tool calls, the repair retry, refusals, API errors) without network access or cost. The UI tests drive the real Streamlit app with `streamlit.testing`.
+There are 36 tests. They cover the lesson search, the prompts, the code runner (timeouts, input, finding the crash line), password storage and the agent loop. Two more tests click through the real app. The agent tests use a scripted fake client, so they run offline and cost nothing.
 
-## Project layout
+## Where things are
 
 ```
-app.py                Streamlit UI only
+app.py                the Streamlit interface
 pylearn/
-  agent.py            Claude review agent: tools, loop, fix verification
-  llm.py              Claude → Groq → Ollama fallback chain
-  analysis.py         pylint and the time-limited code runner
-  retrieval.py        keyword search over lessons and FAQ
-  tutor.py            question answering and lesson generation
-  prompts.py          prompt builders, L.E.A.R.N. parser
-  explanations.py     rule-based C.O.D.E. feedback (no AI needed)
-  curriculum.py       15 modules + extra topics (data)
-  faq.py              hand-written answers to common questions (data)
-  storage.py          users and progress, salted PBKDF2 password hashes
-eval/                 labelled cases, harness, results
+  agent.py            the Claude review agent
+  llm.py              Claude, then Groq, then Ollama
+  analysis.py         pylint and the code runner
+  retrieval.py        searching the lessons and FAQ
+  tutor.py            answering questions, generating lessons
+  prompts.py          prompt templates
+  explanations.py     hand-written C.O.D.E. feedback (no AI needed)
+  curriculum.py       the 15 modules and extra topics
+  faq.py              answers to common beginner questions
+  storage.py          accounts and progress (salted password hashes)
+eval/                 test programs, scoring script, results
 tests/                pytest suite
-BUILDING_WITH_CLAUDE.md   how this version was built with Claude Code
 ```
 
-## Built with a coding agent
+## How I built version 2
 
-Version 2 was built with Claude Code. [BUILDING_WITH_CLAUDE.md](BUILDING_WITH_CLAUDE.md) records what I decided, what the agent wrote, and what was caught and fixed along the way.
+I rebuilt this version with Claude Code, an AI coding agent. [BUILDING_WITH_CLAUDE.md](BUILDING_WITH_CLAUDE.md) covers what I decided, what the agent wrote, and the mistakes we caught along the way.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
