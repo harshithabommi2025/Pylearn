@@ -1,0 +1,262 @@
+{
+  "system": "pylint",
+  "run_at": "2026-12-08T20:20",
+  "partial": false,
+  "records": [
+    {
+      "id": "undefined_name",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 2,
+          "text": "Undefined Variable Undefined variable 'nmae' **C \u2014 Cause**\nYou used a variable that Python has never seen before \u2014 it has no value yet.\n\n**O \u2014 Output**\n`NameError: name 'message' is not defined` \u2014 Python stops immediately.\n\n**D \u2014 Demo**\n```python\nprint(message)   # \u2190 Python has no idea what 'message' is\n```\n\n**E \u2014 Edit**\n```python\nmessage = 'Hello!'   # \u2190 define it first\nprint(message)       # now Python knows \u2713\n```",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "str_plus_int",
+      "kind": "crash",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "input_not_int",
+      "kind": "crash",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "index_off_end",
+      "kind": "crash",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "missing_key",
+      "kind": "crash",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "zero_division",
+      "kind": "crash",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "missing_argument",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 4,
+          "text": "Missing Required Argument No value for argument 'age' in function call **C \u2014 Cause**\nYou called a function but didn't provide all the values it requires.\n\n**O \u2014 Output**\n`TypeError: greet() missing 1 required positional argument: 'age'`\n\n**D \u2014 Demo**\n```python\ndef greet(name, age):\n    print(f'{name} is {age}')\n\ngreet('Alice')   # \u2190 missing second argument!\n```\n\n**E \u2014 Edit**\n```python\ngreet('Alice', 20)   # \u2190 pass ALL required arguments \u2713\n```",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "missing_colon",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 2,
+          "text": "Syntax Error Parsing failed: 'expected ':' (student, line 2)' **C \u2014 Cause**\nPython hit something it couldn't read \u2014 usually a missing colon, mismatched parenthesis, or wrong indentation.\n\n**O \u2014 Output**\n`SyntaxError: invalid syntax` \u2014 Python refuses to run *any* of your code until this is fixed.\n\n**D \u2014 Demo**\n```python\ndef greet()       # \u2190 missing colon after the parenthesis\n    print('hi')   # Python never even gets here\n```\n\n**E \u2014 Edit**\n```python\ndef greet():      # \u2190 add the colon \u2713\n    print('hi')\n```\n*Tip: check the flagged line and the one just above it.*",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "self_missing",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 6,
+          "text": "Undefined Variable Undefined variable 'self' **C \u2014 Cause**\nYou used a variable that Python has never seen before \u2014 it has no value yet.\n\n**O \u2014 Output**\n`NameError: name 'message' is not defined` \u2014 Python stops immediately.\n\n**D \u2014 Demo**\n```python\nprint(message)   # \u2190 Python has no idea what 'message' is\n```\n\n**E \u2014 Edit**\n```python\nmessage = 'Hello!'   # \u2190 define it first\nprint(message)       # now Python knows \u2713\n```",
+          "serious": true
+        },
+        {
+          "line": 8,
+          "text": "Too Many Arguments Too many positional arguments for method call ",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "local_before_assign",
+      "kind": "crash",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "none_from_print",
+      "kind": "crash",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "list_method_returns_none",
+      "kind": "crash",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "range_off_by_one",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "accumulator_reset",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "return_inside_loop",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "wrong_comparison",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "elif_order",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "integer_division",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "and_or_mixup",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "string_not_mutated",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "mutating_while_iterating",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "while_never_updates",
+      "kind": "logic",
+      "found": true,
+      "concept": false,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 4,
+          "text": "Pointless Statement Statement seems to have no effect **C \u2014 Cause**\nYou calculated something but never saved or returned the result \u2014 Python discarded it.\n\n**O \u2014 Output**\nNo crash, but the function returns `None` instead of the value you expected.\n\n**D \u2014 Demo**\n```python\ndef square(n):\n    n * n            # \u2190 result computed then thrown away\n\nprint(square(5))   # prints: None\n```\n\n**E \u2014 Edit**\n```python\ndef square(n):\n    return n * n   # \u2190 send the result back \u2713\n\nprint(square(5))   # prints: 25\n```",
+          "serious": false
+        }
+      ]
+    },
+    {
+      "id": "default_mutable_arg",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "clean_average",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    },
+    {
+      "id": "clean_dict_loop",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    },
+    {
+      "id": "clean_try_except",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    },
+    {
+      "id": "clean_class",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    },
+    {
+      "id": "clean_while_input",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    },
+    {
+      "id": "clean_comprehension",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    }
+  ]
+}

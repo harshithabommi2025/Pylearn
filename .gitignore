@@ -1,8 +1,21 @@
+# Python
 venv/
-venv/
-data/
-.streamlit/groq_key
-.env
+.venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Local data and secrets (never commit these)
+data/
+.env
+.streamlit/groq_key
+.streamlit/anthropic_api_key
+.streamlit/secrets.toml
+
+# Partial evaluation runs (full runs in eval/results/ are committed)
+eval/results/*-partial.json
+
+# A separate project that lives in this folder but has its own repository
+csvpeek/
+
 .DS_Store

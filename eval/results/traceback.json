@@ -1,0 +1,299 @@
+{
+  "system": "traceback",
+  "run_at": "2026-12-08T20:20",
+  "partial": false,
+  "records": [
+    {
+      "id": "undefined_name",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 2,
+          "text": "NameError name 'nmae' is not defined",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "str_plus_int",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 2,
+          "text": "TypeError can only concatenate str (not \"int\") to str",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "input_not_int",
+      "kind": "crash",
+      "found": true,
+      "concept": false,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 2,
+          "text": "TypeError can only concatenate str (not \"int\") to str",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "index_off_end",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 3,
+          "text": "IndexError list index out of range",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "missing_key",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 2,
+          "text": "KeyError 'bob'",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "zero_division",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 2,
+          "text": "ZeroDivisionError division by zero",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "missing_argument",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 4,
+          "text": "TypeError describe() missing 1 required positional argument: 'age'",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "missing_colon",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 2,
+          "text": "SyntaxError expected ':'",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "self_missing",
+      "kind": "crash",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 8,
+          "text": "TypeError Dog.speak() takes 0 positional arguments but 1 was given",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "local_before_assign",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 4,
+          "text": "UnboundLocalError cannot access local variable 'count' where it is not associated with a value",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "none_from_print",
+      "kind": "crash",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 5,
+          "text": "TypeError unsupported operand type(s) for +: 'NoneType' and 'int'",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "list_method_returns_none",
+      "kind": "crash",
+      "found": true,
+      "concept": true,
+      "fix_correct": null,
+      "reported": [
+        {
+          "line": 3,
+          "text": "TypeError 'NoneType' object is not subscriptable",
+          "serious": true
+        }
+      ]
+    },
+    {
+      "id": "range_off_by_one",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "accumulator_reset",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "return_inside_loop",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "wrong_comparison",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "elif_order",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "integer_division",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "and_or_mixup",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "string_not_mutated",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "mutating_while_iterating",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "while_never_updates",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "default_mutable_arg",
+      "kind": "logic",
+      "found": false,
+      "concept": false,
+      "fix_correct": null,
+      "reported": []
+    },
+    {
+      "id": "clean_average",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    },
+    {
+      "id": "clean_dict_loop",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    },
+    {
+      "id": "clean_try_except",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    },
+    {
+      "id": "clean_class",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    },
+    {
+      "id": "clean_while_input",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    },
+    {
+      "id": "clean_comprehension",
+      "kind": "clean",
+      "false_alarm": false,
+      "reported": []
+    }
+  ]
+}
