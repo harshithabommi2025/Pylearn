@@ -6,7 +6,7 @@
 
 PyLearn is a Python tutor for beginners. You paste in some code, maybe code a chatbot wrote for you, and it tells you what the code actually does and why it breaks.
 
-I started it as my graduate research project at the University of Central Oklahoma. While tutoring, I kept seeing the same thing: students could get working-looking code out of ChatGPT in seconds, but when it failed they had no idea why. Python's error messages tell you *what* went wrong, not *why*. And when code runs but gives the wrong answer, you get no message at all.
+I started it as my graduate research project in the Master's in Computer Science program at the University of Central Oklahoma, with Dr. Gowtham Mylarapu as my faculty mentor. While tutoring, I kept seeing the same thing: students could get working-looking code out of ChatGPT in seconds, but when it failed they had no idea why. Python's error messages tell you *what* went wrong, not *why*. And when code runs but gives the wrong answer, you get no message at all.
 
 ![A PyLearn lesson](docs/images/lesson.png)
 
