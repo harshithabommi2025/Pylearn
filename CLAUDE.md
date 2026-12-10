@@ -6,7 +6,7 @@ I work on PyLearn with Claude Code. This file tells the agent how the project wo
 
 PyLearn is a Python tutor for beginners, built with Streamlit. `app.py` is only the interface. All the logic is in `pylearn/`, which has no Streamlit code so it can be tested on its own.
 
-- `pylearn/agent.py`: the review agent loop. It's a manual tool-use loop in the Claude Messages API format.
+- `pylearn/agent.py`: the review agent loop. It's a manual tool-use loop over simple content blocks.
 - `pylearn/groq_agent.py`: an adapter so the same loop runs on Groq's free API.
 - `eval/`: 29 labelled beginner programs and the scoring script.
 
@@ -22,7 +22,7 @@ PyLearn is a Python tutor for beginners, built with Streamlit. `app.py` is only 
 
 ## Rules
 
-- Nothing should cost money by default. The app must work with no key at all. Groq is the free default for the agent, and Claude stays optional.
+- Nothing should cost money by default. The app must work with no key at all. Groq's free tier runs the agent. Don't add paid API options.
 - Tests never call a real API. Use the fakes in `tests/fakes.py` and `tests/test_groq_agent.py`.
 - Never change an eval label to make a score look better. If a label is wrong, fix it, run `--check`, and say so in BUILDING_WITH_CLAUDE.md.
 - The lesson text in `pylearn/curriculum.py` and `pylearn/faq.py` is my own writing. Don't rewrite it unless I ask.

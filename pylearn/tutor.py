@@ -13,8 +13,7 @@ from .prompts import build_qa_prompt, build_topic_prompt, parse_lesson
 from .retrieval import find_topic, is_confident, search_kb
 
 
-def answer_question(question: str, profile: dict, settings: LLMSettings, module=None,
-                    claude_client=None) -> dict:
+def answer_question(question: str, profile: dict, settings: LLMSettings, module=None) -> dict:
     module_id = module["id"] if module else None
     hits = search_kb(question, module_id)
     confident = is_confident(hits, question)
@@ -36,11 +35,10 @@ def answer_question(question: str, profile: dict, settings: LLMSettings, module=
     if confident and kind in ("compare", "faq"):
         return from_builtin()
 
-    has_ai = settings.claude_enabled or bool(settings.groq_api_key.strip()) or claude_client
+    has_ai = bool(settings.groq_api_key.strip())
     if has_ai or not confident:
         context = [e for score, _, e in hits[:2] if score >= 3]
-        llm = complete(build_qa_prompt(question, context, profile, module), settings,
-                       claude_client=claude_client)
+        llm = complete(build_qa_prompt(question, context, profile, module), settings)
         result["errors"] = llm.errors
         if llm.text:
             if "NOT_PYTHON" in llm.text:
@@ -55,13 +53,12 @@ def answer_question(question: str, profile: dict, settings: LLMSettings, module=
     return result
 
 
-def resolve_topic(query: str, profile: dict, settings: LLMSettings, claude_client=None) -> dict:
+def resolve_topic(query: str, profile: dict, settings: LLMSettings) -> dict:
     """Decide what to show for a topic: a built-in lesson, an AI lesson, or nothing."""
     known = find_topic(query)
     if known:
         return {"kind": "known", "id": known}
-    llm = complete(build_topic_prompt(query, profile), settings, max_tokens=1200,
-                   claude_client=claude_client)
+    llm = complete(build_topic_prompt(query, profile), settings, max_tokens=1200)
     if not llm.text:
         return {"kind": "none", "query": query, "errors": llm.errors}
     if "NOT_PYTHON" in llm.text:
