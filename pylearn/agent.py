@@ -1,4 +1,4 @@
-"""The PyLearn review agent: an LLM (Claude, or a free model on Groq) investigates a student's code with tools,
+"""The PyLearn review agent: a free model on Groq investigates a student's code with tools,
 then explains each problem in the C.O.D.E. format.
 
 Why an agent and not a single prompt?
@@ -8,14 +8,14 @@ only show up when the code runs. The agent decides for itself when to run the
 code, when to lint it and when to look up the matching lesson, and it must
 prove its corrected version works before the student sees it.
 
-Loop (a manual tool-use loop on the Claude Messages API):
+Loop (a manual tool-use loop):
 
-    student code ──► Claude ──► tool call? ──yes──► run tool, send result back ──┐
-                        ▲                                                         │
-                        └─────────────────────────────────────────────────────────┘
+    student code ──► model ──► tool call? ──yes──► run tool, send result back ──┐
+                       ▲                                                        │
+                       └────────────────────────────────────────────────────────┘
                      submit_feedback ──► harness re-runs the corrected code
                                          ├─ passes  → show C.O.D.E. feedback
-                                         └─ fails   → tell Claude, it repairs (1 retry)
+                                         └─ fails   → tell the model, it repairs (1 retry)
 """
 from __future__ import annotations
 
@@ -23,11 +23,9 @@ import json
 from dataclasses import dataclass, field
 
 from .analysis import analyze_code, run_code
-from .llm import CLAUDE_MODEL, FALLBACK_BETA
 from .prompts import tone_for
 from .retrieval import search_kb
 
-AGENT_EFFORT = "medium"
 MAX_TURNS = 10
 MAX_FIX_RETRIES = 1
 
@@ -195,7 +193,7 @@ def verify_fix(fixed_code: str, stdin: str = "") -> tuple[bool, str]:
 
 
 def execute_tool(name: str, args: dict, stdin: str = "") -> tuple[str, str]:
-    """Run one tool. Returns (json_result_for_claude, one-line summary for the UI)."""
+    """Run one tool. Returns (json_result_for_the_model, one-line summary for the UI)."""
     if name == "run_code":
         r = run_code(args.get("code", ""), stdin=args.get("stdin") or stdin)
         if r["timed_out"]:
@@ -219,14 +217,12 @@ def execute_tool(name: str, args: dict, stdin: str = "") -> tuple[str, str]:
     return json.dumps({"error": f"unknown tool {name}"}), f"unknown tool {name}"
 
 
-def review(code: str, task: str, profile: dict, client, stdin: str = "",
-           model: str = CLAUDE_MODEL) -> AgentResult:
+def review(code: str, task: str, profile: dict, client, stdin: str = "") -> AgentResult:
     """Run the review agent on one piece of student code.
 
     ``task`` is what the code is supposed to do (the challenge text), so the agent
-    can spot logic bugs. ``client`` is an ``anthropic.Anthropic`` instance, a
-    ``GroqAgentClient`` (free), or a fake with the same ``beta.messages.create``
-    method, in tests.
+    can spot logic bugs. ``client`` is a ``GroqAgentClient`` (free), or a fake
+    with the same ``beta.messages.create`` method, in tests.
     """
     numbered = "\n".join(f"{i:>3} | {line}" for i, line in enumerate(code.splitlines(), 1))
     user = (f"Task the student was given:\n{task or 'Free practice: no specific task.'}\n\n"
@@ -240,11 +236,6 @@ def review(code: str, task: str, profile: dict, client, stdin: str = "",
     for _ in range(MAX_TURNS):
         try:
             response = client.beta.messages.create(
-                model=model,
-                max_tokens=16000,
-                betas=[FALLBACK_BETA],
-                fallbacks="default",
-                output_config={"effort": AGENT_EFFORT},
                 system=system_prompt(profile),
                 tools=TOOLS,
                 messages=messages,

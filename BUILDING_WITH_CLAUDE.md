@@ -27,11 +27,11 @@ After an interview, a recruiter told me my profile needed three things: more han
 
 ## Decisions that mattered
 
-- **No agent framework.** The loop in `pylearn/agent.py` is about 150 lines that call the Claude Messages API directly. I can walk through every line, students can see every step, and I can test it with a fake client.
-- **Code checks the fix, not the model.** When Claude submits feedback, PyLearn runs the corrected program itself. If it fails, Claude gets the error and one more try. If it still fails, the student is told the fix couldn't be confirmed.
-- **Feedback as JSON.** Claude has to fill in a strict schema, so the app can display the feedback and the evaluation can score it without trying to read paragraphs.
-- **The free options stay.** It tries Claude first, then Groq, then Ollama, then my hand-written explanations. Common questions are still answered from my lessons with no API call at all.
-- **The agent runs free on Groq.** I didn't want to pay for API calls, so I asked for the agent to work on a free model too. Claude Code wrote an adapter (`pylearn/groq_agent.py`) that translates the Claude-style loop into Groq's format. The same loop, tools and fix check run on both, so the evaluation compares like with like.
+- **No agent framework.** The loop in `pylearn/agent.py` is about 150 lines with no framework underneath. I can walk through every line, students can see every step, and I can test it with a fake client.
+- **Code checks the fix, not the model.** When the model submits feedback, PyLearn runs the corrected program itself. If it fails, the model gets the error and one more try. If it still fails, the student is told the fix couldn't be confirmed.
+- **Feedback as JSON.** The model has to fill in a strict schema, so the app can display the feedback and the evaluation can score it without trying to read paragraphs.
+- **The free options stay.** It tries Groq, then Ollama, then my hand-written explanations. Common questions are still answered from my lessons with no API call at all.
+- **The agent runs free on Groq.** I didn't want to pay for API calls, so the agent runs on a free model. Claude Code wrote an adapter (`pylearn/groq_agent.py`) that translates the loop's messages into Groq's format. At first the app also had an optional paid Claude backend, but I removed it so that everything in PyLearn stays free.
 - **A CLAUDE.md file.** The project rules I gave the agent (nothing should cost money, tests never call a real API, never change an eval label to improve a score, don't push without asking) live in `CLAUDE.md`, so every new session starts with them.
 
 ## How I checked the work
@@ -47,13 +47,12 @@ After an interview, a recruiter told me my profile needed three things: more han
 - **Scoring that was too easy.** At first, pointing at the line where a crash *shows up* counted as finding the bug. That gave Python's error message credit for line 5 when the real mistake (a `print` where there should be a `return`) was on line 2. Now it has to be the line that causes the bug, give or take one. The error-message baseline went from 12/12 crashes to 10/12, which is the honest number.
 - **A test that passed for the wrong reason.** The fake API client saved a reference to the conversation list instead of a copy. The loop kept adding to that list, so one test was looking at later messages than it meant to. The fake now saves a copy on every call.
 - **A UI test typing in the wrong box.** After logging in, the sidebar's API key fields came after the question box, so "the last text box" was actually a key field. The test now finds the question box by name.
-- **Login detection.** At first the app only noticed an API key, not a sign-in made with `ant auth login`. Now it detects both, and the tests are set up so they can never call the real API on a signed-in computer.
+- **Login detection.** At first the app only noticed an API key, not a sign-in made with `ant auth login`. We fixed it, and later removed the paid option altogether.
 - **Broken tool calls from the free model.** The first full Groq run stopped on program 9, because the model invented a tool called "commentary" and Groq rejected it. The adapter now asks again (up to three times) when that happens. The run also saves after every program, so it continued from where it stopped instead of starting over.
 - **Passwords.** v1 saved plain SHA-256 password hashes with no salt. v2 uses salted PBKDF2, and old accounts get upgraded the next time they log in.
 
 ## What I'd do next
 
-- Run the same evaluation on the Claude backend if I get API credits, and compare it with the free model on quality, time and cost.
 - Write a harder test set. The free agent scored 100% on this one, so it no longer tells me much about where the agent fails.
 - Add more logic-bug examples written by real students.
 - Run a small study comparing how students learn with C.O.D.E. feedback versus plain error messages.

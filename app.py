@@ -6,7 +6,7 @@ Run:   streamlit run app.py
 Setup: pip install -r requirements.txt
 
 This file is the Streamlit UI only. The logic lives in the ``pylearn`` package:
-curriculum and FAQ data, retrieval, prompts, LLM providers, the Claude review
+curriculum and FAQ data, retrieval, prompts, LLM providers, the review
 agent, code analysis and storage.
 """
 from __future__ import annotations
@@ -69,13 +69,11 @@ def _secret(name: str) -> str:
     return ""
 
 
-st.session_state.setdefault("anthropic_api_key", _secret("ANTHROPIC_API_KEY"))
 st.session_state.setdefault("groq_api_key", _secret("GROQ_API_KEY"))
 
 
 def settings() -> LLMSettings:
-    return LLMSettings(anthropic_api_key=st.session_state.get("anthropic_api_key", ""),
-                       groq_api_key=st.session_state.get("groq_api_key", ""))
+    return LLMSettings(groq_api_key=st.session_state.get("groq_api_key", ""))
 
 
 def go(page: str):
@@ -218,7 +216,7 @@ def render_module_list(progress, prefix):
 def render_code_review(code, task, module_title, module_id=""):
     """Analyse code and show C.O.D.E. feedback.
 
-    With Claude or a free Groq key, the review agent investigates (runs, lints,
+    With a free Groq key, the review agent investigates (runs, lints,
     looks up lessons, verifies its fix). Otherwise: pylint + one LLM call, or
     the built-in rule-based explanations.
     """
@@ -228,7 +226,7 @@ def render_code_review(code, task, module_title, module_id=""):
         with st.spinner(f"The review agent ({backend}) is running and checking your code…"):
             result = review(code, task, profile, client)
         if result.feedback:
-            st.session_state.llm_source = "claude" if backend == "Claude" else "groq"
+            st.session_state.llm_source = "groq"
             st.markdown(f"### 🤖 C.O.D.E. Feedback · review agent on {backend}")
             st.caption("**C**ause · **O**utput · **D**emo · **E**dit")
             st.markdown(feedback_markdown(result.feedback, result.fix_verified))
@@ -301,7 +299,7 @@ if st.session_state.logged_in:
                 go(page)
         if st.button("🚪 Logout", use_container_width=True):
             for k in list(st.session_state.keys()):
-                if k not in ("anthropic_api_key", "groq_api_key"):
+                if k != "groq_api_key":
                     del st.session_state[k]
             st.rerun()
         st.divider()
@@ -311,15 +309,12 @@ if st.session_state.logged_in:
             g_key = st.text_input("Groq API key (free)", value=st.session_state.groq_api_key,
                                   type="password", placeholder="gsk_...",
                                   help="Free at console.groq.com → API Keys")
-            a_key = st.session_state.anthropic_api_key      # Claude: env var / secrets only, not shown
-            if (a_key, g_key) != (st.session_state.anthropic_api_key, st.session_state.groq_api_key):
-                st.session_state.anthropic_api_key, st.session_state.groq_api_key = a_key, g_key
+            if g_key != st.session_state.groq_api_key:
+                st.session_state.groq_api_key = g_key
                 st.session_state.llm_source = None
                 st.rerun()
         s = settings()
-        if s.claude_enabled:
-            st.success("🟢 Claude review agent ready")
-        elif st.session_state.llm_source in ("groq", "ollama"):
+        if st.session_state.llm_source in ("groq", "ollama"):
             st.success(f"🟢 {SOURCE_LABELS[st.session_state.llm_source]} connected")
         elif s.groq_api_key:
             st.info("🔑 Groq key saved — review agent ready (free)")

@@ -1,4 +1,4 @@
-"""A scripted stand-in for anthropic.Anthropic, so the agent loop can be tested offline."""
+"""A scripted stand-in for the agent client, so the agent loop can be tested offline."""
 from types import SimpleNamespace as NS
 
 

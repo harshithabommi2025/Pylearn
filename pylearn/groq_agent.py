@@ -1,12 +1,12 @@
-"""Run PyLearn's review agent on Groq's free API instead of Claude.
+"""Run PyLearn's review agent on Groq's free API.
 
-The agent loop in ``agent.py`` speaks the Claude Messages API format. This
-module is a small adapter: it has the same ``client.beta.messages.create(...)``
-method, translates the request into Groq's OpenAI-style chat format (tools
-become "functions", tool results become "tool" messages), and translates the
-reply back into Claude-style content blocks. So the same loop, the same tools
-and the same fix check run on either backend, and the evaluation compares them
-fairly.
+The agent loop in ``agent.py`` works with simple content blocks (``text`` and
+``tool_use`` blocks, with ``tool_result`` replies). This module is a small
+adapter: it has a ``client.beta.messages.create(...)`` method, translates the
+request into Groq's OpenAI-style chat format (tools become "functions", tool
+results become "tool" messages), and translates the reply back into content
+blocks. That keeps the agent loop independent of the provider and easy to test
+offline with a fake client.
 
 Groq's free tier has a per-minute token limit, so on HTTP 429 the adapter waits
 for the time Groq asks for and tries again. Open models sometimes write a
@@ -35,7 +35,7 @@ def _tools(tools: list[dict]) -> list[dict]:
 
 
 def _messages(system: str, messages: list[dict]) -> list[dict]:
-    """Claude-format conversation -> OpenAI-format conversation."""
+    """Content-block conversation -> OpenAI-format conversation."""
     out = [{"role": "system", "content": system}] if system else []
     for m in messages:
         content = m["content"]
@@ -68,7 +68,7 @@ def _parse_args(raw: str) -> dict:
 
 
 class GroqAgentClient:
-    """Looks like ``anthropic.Anthropic`` to ``agent.review``; calls Groq underneath."""
+    """The client ``agent.review`` talks to; calls Groq underneath."""
 
     def __init__(self, api_key: str, model: str = GROQ_AGENT_MODEL, reasoning_effort: str = "medium",
                  session: requests.Session | None = None):

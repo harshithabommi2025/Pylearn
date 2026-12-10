@@ -1,4 +1,4 @@
-"""The Groq adapter translates between Claude-style and OpenAI-style messages, offline."""
+"""The Groq adapter translates between content-block and OpenAI-style messages, offline."""
 from types import SimpleNamespace as NS
 
 from pylearn.agent import TOOLS, review

@@ -9,7 +9,7 @@ Three feedback systems are scored on the same labelled cases (eval/cases.py):
   pylint     static analysis only (what PyLearn v1 was built on)
   traceback  just running the code and reading Python's own error
   agent      the review agent (runs, lints, looks up lessons, verifies its fix),
-             on Groq's free API (--backend groq, the default) or on Claude (--backend claude)
+             on Groq's free API
 
 Metrics (per system):
   found bug      a reported line is within 1 line of the labelled root-cause line
@@ -21,7 +21,6 @@ Usage:
   python eval/run_eval.py --check                 # verify every label first
   python eval/run_eval.py                         # pylint + traceback baselines (free)
   python eval/run_eval.py --system agent          # agent on free Groq (needs GROQ_API_KEY)
-  python eval/run_eval.py --system agent --backend claude   # agent on Claude (paid)
   python eval/run_eval.py --system agent --cases none_from_print,elif_order
 
 Agent runs save after every case, so if Groq's free daily limit runs out you can
@@ -47,8 +46,7 @@ from pylearn.analysis import analyze_code, run_code  # noqa: E402
 from pylearn.explanations import CODE_EXPLANATIONS, friendly  # noqa: E402
 
 RESULTS = ROOT / "eval" / "results"
-PRICE_PER_MTOK = {"agent-claude": {"input": 4.00, "output": 20.00},   # claude-opus-5-5, USD
-                  "agent-groq": {"input": 0.0, "output": 0.0}}        # free tier
+PRICE_PER_MTOK = {"agent-groq": {"input": 0.0, "output": 0.0}}        # free tier
 
 
 def _out(r: dict) -> str:
@@ -197,7 +195,7 @@ COLUMNS = [("system", "System"), ("found_crash", "Found bug: crashes"), ("found_
 
 def write_summary():
     rows = []
-    for name in ("pylint", "traceback", "agent-groq", "agent-claude"):
+    for name in ("pylint", "traceback", "agent-groq"):
         path = RESULTS / f"{name}.json"
         if path.exists():
             data = json.loads(path.read_text())
@@ -217,10 +215,7 @@ def write_summary():
     print("\n".join(lines))
 
 
-def make_client(backend: str):
-    if backend == "claude":
-        import anthropic
-        return anthropic.Anthropic()   # uses ANTHROPIC_API_KEY or an `ant auth login` profile
+def make_client():
     from pylearn.groq_agent import GroqAgentClient
     key = os.environ.get("GROQ_API_KEY", "")
     key_file = ROOT / ".streamlit" / "groq_key"
@@ -236,8 +231,6 @@ def main():
     ap.add_argument("--check", action="store_true", help="verify the case labels and exit")
     ap.add_argument("--system", default="baselines", help="pylint, traceback, agent, baselines or all")
     ap.add_argument("--cases", default="", help="comma-separated case ids (default: all)")
-    ap.add_argument("--backend", default="groq", choices=["groq", "claude"],
-                    help="which model runs the agent (default: groq, free)")
     ap.add_argument("--fresh", action="store_true", help="ignore saved agent results and start over")
     args = ap.parse_args()
 
@@ -251,10 +244,10 @@ def main():
 
     client = None
     if "agent" in names:
-        client = make_client(args.backend)
+        client = make_client()
 
     for system in names:
-        name = f"agent-{args.backend}" if system == "agent" else system
+        name = "agent-groq" if system == "agent" else system
         path = RESULTS / f"{name}{'-partial' if wanted else ''}.json"
         done = {}
         if system == "agent" and path.exists() and not args.fresh:

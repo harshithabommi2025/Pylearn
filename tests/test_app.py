@@ -11,16 +11,13 @@ APP = str(Path(__file__).resolve().parent.parent / "app.py")
 @pytest.fixture
 def app(tmp_path, monkeypatch):
     monkeypatch.setenv("PYLEARN_DATA_DIR", str(tmp_path))
-    monkeypatch.setenv("PYLEARN_IGNORE_CLI_PROFILE", "1")
-    for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE", "GROQ_API_KEY"):
-        monkeypatch.delenv(var, raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     import pylearn.llm
     import pylearn.storage
     importlib.reload(pylearn.storage)
     monkeypatch.setattr(pylearn.llm, "_ollama", lambda prompt: None)     # no local model in tests
     at = AppTest.from_file(APP, default_timeout=60)
     at.session_state["groq_api_key"] = ""
-    at.session_state["anthropic_api_key"] = ""
     return at
 
 

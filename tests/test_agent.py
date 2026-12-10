@@ -69,5 +69,4 @@ def test_request_shape():
     assert {t["name"] for t in call["tools"]} == {"run_code", "run_pylint", "search_lessons", "submit_feedback"}
     assert all(t["strict"] for t in call["tools"])
     assert "tool_choice" not in call                     # forced tool choice is not allowed on this model
-    assert call["fallbacks"] == "default"
     assert "  2 |     print(n * n)" in call["messages"][0]["content"]
