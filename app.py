@@ -69,11 +69,14 @@ def _secret(name: str) -> str:
     return ""
 
 
-st.session_state.setdefault("groq_api_key", _secret("GROQ_API_KEY"))
+# The deployed key stays on the server. It is never put in a widget, so visitors can't read it.
+# A key a visitor pastes in AI Settings lives only in their own session and wins over it.
+_APP_GROQ_KEY = _secret("GROQ_API_KEY")
+st.session_state.setdefault("groq_api_key", "")
 
 
 def settings() -> LLMSettings:
-    return LLMSettings(groq_api_key=st.session_state.get("groq_api_key", ""))
+    return LLMSettings(groq_api_key=st.session_state.get("groq_api_key", "") or _APP_GROQ_KEY)
 
 
 def go(page: str):
@@ -306,7 +309,9 @@ if st.session_state.logged_in:
         with st.expander("🤖 AI Settings", expanded=False):
             st.markdown("Everything works without a key. A **free Groq key** turns on AI answers "
                         "and the review agent.")
-            g_key = st.text_input("Groq API key (free)", value=st.session_state.groq_api_key,
+            if _APP_GROQ_KEY:
+                st.caption("PyLearn's own free key is already on. Paste yours only if you'd rather use it.")
+            g_key = st.text_input("Your own Groq API key (optional, free)", value=st.session_state.groq_api_key,
                                   type="password", placeholder="gsk_...",
                                   help="Free at console.groq.com → API Keys")
             if g_key != st.session_state.groq_api_key:

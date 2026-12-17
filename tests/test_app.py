@@ -51,3 +51,15 @@ def test_ask_page_answers_from_knowledge_base(app):
     next(b for b in app.button if "Get answer" in b.label).click().run()
     assert not app.exception
     assert any("knowledge base" in m.value for m in app.markdown)
+
+
+def test_deployed_groq_key_is_never_shown_in_the_page(app, monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_server_only")
+    app.run()
+    app.text_input[2].input("bob")
+    app.text_input[3].input("secret1")
+    app.button[1].click().run()
+    app.button[0].click().run()                    # Start Learning
+    key_box = next(t for t in app.text_input if "Groq" in t.label)
+    assert key_box.value == ""                     # the server's key is not sent to the browser
+    assert any("review agent ready" in i.value for i in app.info)   # but the agent still uses it
